@@ -91,7 +91,7 @@ export function defaultQuickCgpa(): QuickCgpa {
 }
 
 export function defaultCgpaData(): CgpaData {
-  return { mode: "quick", quick: defaultQuickCgpa(), semesters: defaultSemesters(), semesterInput: "gpa" };
+  return { mode: "quick", quick: defaultQuickCgpa(), semesters: defaultSemesters(), semesterInput: "cgpa" };
 }
 
 export function defaultSettings(): Settings {
@@ -198,7 +198,8 @@ function normalizeCgpa(raw: Record<string, unknown>): CgpaData {
       currentGpa: asString(quick.currentGpa),
     },
     semesters: normalizeSemesters(cgpa.semesters),
-    semesterInput: cgpa.semesterInput === "cgpa" ? "cgpa" : "gpa",
+    // CGPA is the default: most students know the portal's CGPA list, not each semester's GPA.
+    semesterInput: cgpa.semesterInput === "gpa" ? "gpa" : "cgpa",
   };
 }
 

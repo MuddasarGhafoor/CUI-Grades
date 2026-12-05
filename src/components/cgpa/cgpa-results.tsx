@@ -32,7 +32,7 @@ function ChangeChip({ change, percent }: { change: number; percent: number | nul
 const Muted = ({ children }: { children: React.ReactNode }) => <span className="font-normal text-muted">{children}</span>;
 const Dash = () => <Muted>-</Muted>;
 
-/** Big CGPA ring, the change since the step before, and a short remark. */
+/** Big CGPA ring and the change since the step before. Semester-wise mode adds a short remark (quick mode shows it under the comparison bars). */
 function CgpaCard({ result }: { result: CgpaResult }) {
   const tone = gpaTone(result.cgpa);
   const needsMore =
@@ -67,7 +67,9 @@ function CgpaCard({ result }: { result: CgpaResult }) {
           <p className="text-xs text-muted">{needsMore}</p>
         )}
 
-        {result.cgpa !== null && <p className="max-w-64 text-xs text-muted">{cgpaRemark(result.cgpa)}</p>}
+        {result.cgpa !== null && result.mode === "semesters" && (
+          <p className="max-w-64 text-xs text-muted">{cgpaRemark(result.cgpa)}</p>
+        )}
       </div>
     </section>
   );
@@ -127,7 +129,7 @@ function DetailsCard({ result }: { result: CgpaResult }) {
   );
 }
 
-/** Quick mode: CGPA before, this semester's GPA and the new CGPA as bars out of 4.00. */
+/** Quick mode: CGPA before, this semester's GPA and the new CGPA as bars out of 4.00, then a short remark. */
 function ComparisonCard({ result }: { result: CgpaResult }) {
   const value = (id: string) => result.steps.find((s) => s.id === id)?.gpa ?? null;
   const bars = [
@@ -139,7 +141,7 @@ function ComparisonCard({ result }: { result: CgpaResult }) {
   return (
     <section aria-label="Comparison" className={BOX}>
       <h2 className={BOX_HEADER}>Comparison</h2>
-      <ul className="flex flex-1 flex-col justify-center gap-4 px-4 py-4">
+      <ul className="space-y-4 px-4 py-4">
         {bars.map((bar) => {
           const tone = bar.value === null ? null : (gpaTone(bar.value) ?? "rose");
           const strong = bar.id === "new";
@@ -165,6 +167,9 @@ function ComparisonCard({ result }: { result: CgpaResult }) {
           );
         })}
       </ul>
+      <p className="mt-auto border-t border-line px-4 py-3 text-xs text-muted">
+        {result.cgpa === null ? "Fill in a row to see where your CGPA stands." : cgpaRemark(result.cgpa)}
+      </p>
     </section>
   );
 }
@@ -319,7 +324,7 @@ function WorkingCard({ result }: { result: CgpaResult }) {
 
 /**
  * Results under the entry card, at the same width.
- * Quick: comparison, details and CGPA in one row (same height), then the working.
+ * Quick: details, comparison and CGPA in one row (same height), then the working.
  * Semester-wise: trend beside details, then the breakdown beside the CGPA (each pair the same height), then the working.
  */
 export function CgpaResults({ result }: { result: CgpaResult }) {
@@ -327,8 +332,8 @@ export function CgpaResults({ result }: { result: CgpaResult }) {
     return (
       <>
         <div className={THIRDS_ROW}>
-          <ComparisonCard result={result} />
           <DetailsCard result={result} />
+          <ComparisonCard result={result} />
           <CgpaCard result={result} />
         </div>
         <WorkingCard result={result} />

@@ -11,6 +11,13 @@ export const PAGE_WIDTH = "mx-auto w-full max-w-[68rem]";
  */
 export const SPLIT_ROW = "grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_16rem] xl:grid-cols-[minmax(0,1fr)_18rem]";
 
+/**
+ * A table beside a summary card on wide screens, always the same height (the row stretches both).
+ * The summary column is wide enough that, with the usual six rows, the summary card comes out
+ * close to square. They stack on smaller screens.
+ */
+export const TABLE_SUMMARY_ROW = "grid items-stretch gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]";
+
 /** Three equal cards in a row on wide screens, the same height. They stack on smaller screens. */
 export const THIRDS_ROW = "grid items-stretch gap-4 lg:grid-cols-3";
 

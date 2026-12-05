@@ -15,14 +15,19 @@ import { removeSemester, setSemesterInput, updateSemester } from "@/lib/store";
 import { TONE_CLASS, gpaTone } from "@/lib/tones";
 import type { Semester, SemesterInput } from "@/lib/types";
 
-/** Columns shared by the header and every row: # | semester | credit hours | GPA | CGPA | remove. */
+/**
+ * Columns shared by the header and every row: # | semester | credit hours | typed value | worked-out value | remove.
+ * The value the student types comes first and the one the page works out is always last:
+ * CGPA then GPA when they type CGPAs, GPA then CGPA when they type GPAs.
+ */
 const COLUMNS = "sm:grid-cols-[3rem_minmax(0,1fr)_8rem_8rem_8rem_3rem]";
 const CELL = "sm:flex sm:min-h-12 sm:items-center sm:px-3";
 const DIVIDER = "sm:border-l sm:border-line";
 
+/** CGPA first: most students know the CGPA the portal shows after each semester, not each GPA. */
 const INPUT_OPTIONS: SegmentedOption<SemesterInput>[] = [
-  { value: "gpa", label: "GPA", hint: "Type each semester's GPA" },
   { value: "cgpa", label: "CGPA", hint: "Type the CGPA after each semester, as the portal lists it" },
+  { value: "gpa", label: "GPA", hint: "Type each semester's GPA" },
 ];
 
 const INPUT_HINT: Record<SemesterInput, string> = {
@@ -51,8 +56,11 @@ function ColumnsHeader({ input }: { input: SemesterInput }) {
       <span className={`${head} text-center`}>#</span>
       <span className={`${head} px-3 ${DIVIDER}`}>Semester</span>
       <span className={`${head} px-3 ${DIVIDER}`}>Credit Hours</span>
-      <span className={`${head} px-3 ${DIVIDER}`}>GPA{input === "cgpa" && auto}</span>
-      <span className={`${head} px-3 ${DIVIDER}`}>CGPA{input === "gpa" && auto}</span>
+      <span className={`${head} px-3 ${DIVIDER}`}>{input === "cgpa" ? "CGPA" : "GPA"}</span>
+      <span className={`${head} px-3 ${DIVIDER}`}>
+        {input === "cgpa" ? "GPA" : "CGPA"}
+        {auto}
+      </span>
       <span className={`${head} ${DIVIDER}`} />
     </div>
   );
@@ -207,7 +215,7 @@ function SemesterRow({ semester, index, input, step, problem }: SemesterRowProps
       {/* Phones only: remove sits beside the name. */}
       <div className="sm:hidden">{removeButton}</div>
 
-      {/* Phones: credit hours, GPA and CGPA side by side on their own line. Wider screens: three table cells. */}
+      {/* Phones: credit hours, the typed value and the worked-out one side by side. Wider screens: three table cells. */}
       <div className="col-span-3 grid grid-cols-3 gap-2 sm:contents">
         <label className={`block ${CELL} ${DIVIDER}`}>
           {phoneLabel("Credit Hours")}
@@ -224,12 +232,12 @@ function SemesterRow({ semester, index, input, step, problem }: SemesterRowProps
           />
         </label>
         <div className={`block ${CELL} ${DIVIDER}`}>
-          {phoneLabel("GPA")}
-          {gpaCell}
+          {phoneLabel(input === "cgpa" ? "CGPA" : "GPA")}
+          {input === "cgpa" ? cgpaCell : gpaCell}
         </div>
         <div className={`block ${CELL} ${DIVIDER}`}>
-          {phoneLabel("CGPA")}
-          {cgpaCell}
+          {phoneLabel(input === "cgpa" ? "GPA" : "CGPA")}
+          {input === "cgpa" ? gpaCell : cgpaCell}
         </div>
       </div>
 
