@@ -1,6 +1,6 @@
 import { parseNumber } from "./calc";
 import { formatMarks } from "./format";
-import type { CgpaData, CgpaMode } from "./types";
+import type { CgpaData, CgpaMode, SemesterInput } from "./types";
 
 /**
  * CGPA page logic. Standalone: it reads only the CGPA page's own data.
@@ -42,7 +42,8 @@ type Entry = {
   short: string;
   kind: "cgpa" | "gpa";
   creditsText: string;
-  gpaText: string;
+  /** The GPA typed in, or (when the student types CGPAs) the CGPA after this semester. */
+  valueText: string;
   maxCredits: number;
 };
 
@@ -63,11 +64,18 @@ export type CgpaStep = {
   cgpa: number;
   /** This step's CGPA minus the one before it; null for the first step. */
   change: number | null;
+  /**
+   * Only when the student typed CGPAs: this GPA was worked out from two CGPAs that the portal
+   * rounds to 2 decimals, so it can be off by up to this much. Null when the GPA was typed in.
+   */
+  margin: number | null;
 };
 
 export type CgpaResult = {
   mode: CgpaMode;
-  /** Steps with both boxes valid, in order. */
+  /** What was typed for each semester. Quick mode always counts as "gpa". */
+  input: SemesterInput;
+  /** Steps that could be counted, in order. */
   steps: CgpaStep[];
   cgpa: number | null;
   credits: number;
@@ -75,14 +83,22 @@ export type CgpaResult = {
   before: number | null;
   change: number | null;
   changePercent: number | null;
-  /** Rows or blocks counted (both boxes valid), and how many there are. */
+  /** Rows or blocks counted, and how many there are. */
   counted: number;
   total: number;
-  /** The working with the student's own numbers: "(88 × 3.20 + 19 × 3.80) ÷ (88 + 19) = 3.31". */
-  formula: string | null;
+  /**
+   * The working with the student's own numbers, one line per sum.
+   * Typed GPAs: one line, "(88 × 3.20 + 19 × 3.80) ÷ (88 + 19) = 3.31".
+   * Typed CGPAs: one line per semester, "Semester 2: (3.21 × 35 − 3.37 × 17) ÷ 18 = 3.06".
+   */
+  working: string[];
   /** Semester-wise mode with two or more semesters: highest and lowest semester GPA. */
   best: CgpaStep | null;
   lowest: CgpaStep | null;
+  /** Typed CGPAs: the largest rounding margin among the worked-out GPAs. */
+  margin: number | null;
+  /** Typed CGPAs: a semester whose numbers can't be right. Counting stops there. */
+  problem: { id: string; message: string } | null;
 };
 
 function entriesFor(data: CgpaData): Entry[] {
@@ -96,7 +112,7 @@ function entriesFor(data: CgpaData): Entry[] {
         short: "Before",
         kind: "cgpa",
         creditsText: q.previousCredits,
-        gpaText: q.previousCgpa,
+        valueText: q.previousCgpa,
         maxCredits: MAX_TOTAL_CREDITS,
       },
       {
@@ -106,7 +122,7 @@ function entriesFor(data: CgpaData): Entry[] {
         short: "This Sem",
         kind: "gpa",
         creditsText: q.currentCredits,
-        gpaText: q.currentGpa,
+        valueText: q.currentGpa,
         maxCredits: MAX_SEMESTER_CREDITS,
       },
     ];
@@ -121,64 +137,105 @@ function entriesFor(data: CgpaData): Entry[] {
       short: `S${number}`,
       kind: "gpa",
       creditsText: s.credits,
-      gpaText: s.gpa,
+      valueText: data.semesterInput === "cgpa" ? s.cgpa : s.gpa,
       maxCredits: MAX_SEMESTER_CREDITS,
     };
   });
 }
 
-/** Credit hours and GPA of an entry when both boxes hold a valid value, else null. */
-function readEntry(entry: Entry): { credits: number; gpa: number } | null {
-  if (creditsProblem(entry.creditsText, entry.maxCredits) || gpaProblem(entry.gpaText)) return null;
+/** Credit hours and the typed value of an entry when both boxes hold a valid value, else null. */
+function readEntry(entry: Entry): { credits: number; value: number } | null {
+  if (creditsProblem(entry.creditsText, entry.maxCredits) || gpaProblem(entry.valueText)) return null;
   const credits = parseNumber(entry.creditsText);
-  const gpa = parseNumber(entry.gpaText);
-  return credits === null || gpa === null ? null : { credits, gpa };
+  const value = parseNumber(entry.valueText);
+  return credits === null || value === null ? null : { credits, value };
 }
 
-export function cgpaResult(data: CgpaData): CgpaResult {
-  const entries = entriesFor(data);
+const two = (n: number) => n.toFixed(2);
+
+/** Typed GPAs: add up credit hours × GPA. Rows that aren't filled in are skipped. */
+function fromGpas(entries: Entry[]) {
   const steps: CgpaStep[] = [];
   let weightedSum = 0;
   let credits = 0;
-
   for (const entry of entries) {
     const read = readEntry(entry);
     if (!read) continue;
     const before = credits > 0 ? weightedSum / credits : null;
-    weightedSum += read.credits * read.gpa;
+    weightedSum += read.credits * read.value;
     credits += read.credits;
     const cgpa = weightedSum / credits;
-    steps.push({
-      id: entry.id,
-      number: entry.number,
-      label: entry.label,
-      short: entry.short,
-      kind: entry.kind,
-      credits: read.credits,
-      gpa: read.gpa,
-      cgpa,
-      change: before === null ? null : cgpa - before,
-    });
+    const { id, number, label, short, kind } = entry;
+    steps.push({ id, number, label, short, kind, credits: read.credits, gpa: read.value, cgpa, change: before === null ? null : cgpa - before, margin: null });
   }
+
+  const working: string[] = [];
+  const last = steps.at(-1);
+  if (last) {
+    const terms = steps.map((s) => `${formatMarks(s.credits)} × ${two(s.gpa)}`);
+    const hours = steps.map((s) => formatMarks(s.credits));
+    const top = terms.length > 1 ? `(${terms.join(" + ")})` : terms[0];
+    const bottom = hours.length > 1 ? `(${hours.join(" + ")})` : hours[0];
+    working.push(`${top} ÷ ${bottom} = ${two(last.cgpa)}`);
+  }
+  return { steps, credits, working, problem: null };
+}
+
+/**
+ * Typed CGPAs (the portal's list): each semester's GPA is what it took to move the CGPA.
+ *   GPA = (CGPA after × all credit hours so far − CGPA before × credit hours before) ÷ this semester's credit hours
+ * Each GPA needs the semester before it, so counting stops at the first row that isn't filled in.
+ */
+function fromCgpas(entries: Entry[]) {
+  const steps: CgpaStep[] = [];
+  const working: string[] = [];
+  let problem: CgpaResult["problem"] = null;
+  let credits = 0;
+  let before: number | null = null;
+
+  for (const entry of entries) {
+    const read = readEntry(entry);
+    if (!read) break;
+    const total = credits + read.credits;
+    const raw = before === null ? read.value : (read.value * total - before * credits) / read.credits;
+    // Both CGPAs can be off by up to 0.005 from rounding, and the sum magnifies that.
+    const margin = (0.005 * (total + credits)) / read.credits;
+    if (raw < -margin || raw > MAX_GPA + margin) {
+      problem = {
+        id: entry.id,
+        message: `The GPA works out to ${two(raw)}, which isn't possible. Check this CGPA, and the credit hours of this and earlier semesters.`,
+      };
+      break;
+    }
+    const gpa = Math.min(MAX_GPA, Math.max(0, raw));
+    const { id, number, label, short, kind } = entry;
+    steps.push({ id, number, label, short, kind, credits: read.credits, gpa, cgpa: read.value, change: before === null ? null : read.value - before, margin });
+    working.push(
+      before === null
+        ? `${label}: first semester, so GPA = CGPA = ${two(gpa)}`
+        : `${label}: (${two(read.value)} × ${formatMarks(total)} − ${two(before)} × ${formatMarks(credits)}) ÷ ${formatMarks(read.credits)} = ${two(gpa)}`,
+    );
+    credits = total;
+    before = read.value;
+  }
+  return { steps, credits, working, problem };
+}
+
+export function cgpaResult(data: CgpaData): CgpaResult {
+  const input: SemesterInput = data.mode === "semesters" ? data.semesterInput : "gpa";
+  const entries = entriesFor(data);
+  const { steps, credits, working, problem } = input === "cgpa" ? fromCgpas(entries) : fromGpas(entries);
 
   const last = steps.at(-1) ?? null;
   const previous = steps.at(-2) ?? null;
   const change = last?.change ?? null;
   const before = previous?.cgpa ?? null;
-
-  let formula: string | null = null;
-  if (last) {
-    const terms = steps.map((s) => `${formatMarks(s.credits)} × ${s.gpa.toFixed(2)}`);
-    const hours = steps.map((s) => formatMarks(s.credits));
-    const top = terms.length > 1 ? `(${terms.join(" + ")})` : terms[0];
-    const bottom = hours.length > 1 ? `(${hours.join(" + ")})` : hours[0];
-    formula = `${top} ÷ ${bottom} = ${last.cgpa.toFixed(2)}`;
-  }
-
   const ranked = data.mode === "semesters" && steps.length >= 2 ? [...steps].sort((a, b) => b.gpa - a.gpa) : [];
+  const margins = steps.flatMap((s) => (s.margin === null ? [] : [s.margin]));
 
   return {
     mode: data.mode,
+    input,
     steps,
     cgpa: last?.cgpa ?? null,
     credits,
@@ -187,10 +244,17 @@ export function cgpaResult(data: CgpaData): CgpaResult {
     changePercent: change !== null && before !== null && before > 0 ? (change / before) * 100 : null,
     counted: steps.length,
     total: entries.length,
-    formula,
+    working,
     best: ranked[0] ?? null,
     lowest: ranked.at(-1) ?? null,
+    margin: margins.length ? Math.max(...margins) : null,
+    problem,
   };
+}
+
+/** "±0.03": a rounding margin, rounded up to the next hundredth so it never understates. */
+export function formatMargin(margin: number): string {
+  return `±${(Math.ceil(margin * 100 - 1e-9) / 100).toFixed(2)}`;
 }
 
 /** Changes smaller than half a hundredth show as 0.00, so they count as "no change". */

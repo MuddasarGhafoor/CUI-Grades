@@ -2,25 +2,31 @@
 
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Icon } from "@/components/ui/icons";
+import { PAGE_WIDTH } from "@/components/ui/page-layout";
+import { Segmented, type SegmentedOption } from "@/components/ui/segmented";
 import { cgpaResult } from "@/lib/cgpa";
 import { addSemester, resetCgpa, setCgpaMode, useAppData } from "@/lib/store";
+import type { CgpaMode } from "@/lib/types";
 import { useIsClient } from "@/lib/use-is-client";
 import { CgpaResults } from "./cgpa-results";
-import { CGPA_MAIN_WIDTH } from "./layout";
-import { ModeToggle } from "./mode-toggle";
 import { QuickEntry } from "./quick-entry";
 import { SemesterTable } from "./semester-table";
 
+const MODES: SegmentedOption<CgpaMode>[] = [
+  { value: "quick", label: "Quick", hint: "Your CGPA so far plus this semester" },
+  { value: "semesters", label: "Semester-wise", hint: "Every semester one by one" },
+];
+
 /**
- * CGPA page: standalone, saved in the browser. One entry card with two modes
- * (Quick, or Semester-wise), and the results cards underneath, all in one centred column.
+ * CGPA page: standalone, saved in the browser. One entry card with two modes (Quick, or
+ * Semester-wise), and the results cards underneath, at the same width as the GPA page.
  */
 export function CgpaApp() {
   const isClient = useIsClient();
   const data = useAppData();
 
   if (!isClient) {
-    return <div aria-hidden="true" className={`card mx-auto h-72 w-full ${CGPA_MAIN_WIDTH}`} />;
+    return <div aria-hidden="true" className={`card h-72 ${PAGE_WIDTH}`} />;
   }
 
   const { cgpa } = data;
@@ -28,10 +34,10 @@ export function CgpaApp() {
   const semesterWise = cgpa.mode === "semesters";
 
   return (
-    <div className="space-y-4">
-      <section aria-label="Your semesters" className={`card mx-auto w-full overflow-hidden ${CGPA_MAIN_WIDTH}`}>
+    <div className={`space-y-4 ${PAGE_WIDTH}`}>
+      <section aria-label="Your semesters" className="card overflow-hidden">
         <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-2">
-          <ModeToggle mode={cgpa.mode} onChange={setCgpaMode} />
+          <Segmented value={cgpa.mode} options={MODES} onChange={setCgpaMode} ariaLabel="How to enter your semesters" />
           <div className="flex items-center gap-1">
             {semesterWise && (
               <span className="mr-1 hidden text-xs text-muted sm:inline">
@@ -63,7 +69,11 @@ export function CgpaApp() {
           </div>
         </header>
 
-        {semesterWise ? <SemesterTable semesters={cgpa.semesters} /> : <QuickEntry quick={cgpa.quick} />}
+        {semesterWise ? (
+          <SemesterTable semesters={cgpa.semesters} input={cgpa.semesterInput} result={result} />
+        ) : (
+          <QuickEntry quick={cgpa.quick} />
+        )}
       </section>
 
       <CgpaResults result={result} />

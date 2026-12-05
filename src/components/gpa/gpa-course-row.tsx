@@ -13,6 +13,11 @@ const DIVIDER = "sm:border-l sm:border-line";
 
 /** Grade dropdown columns: GPA | Grade | Percentage. */
 const GRADE_GRID = "grid-cols-[2.75rem_2.5rem_1fr]";
+/**
+ * The chosen grade on the button. Phones squeeze the first two columns so the percentage still fits
+ * beside the credits box; there are no column titles on phones to line up with.
+ */
+const GRADE_DISPLAY_GRID = "grid-cols-[2.25rem_1.75rem_1fr] gap-2 sm:grid-cols-[2.75rem_2.5rem_1fr] sm:gap-3";
 
 /** Top grade reads "85%+", the rest "80-84%", and F "Below 50%". */
 export function rangeText(range: string): string {
@@ -100,56 +105,59 @@ export function GpaCourseRow({ course, index, scale }: GpaCourseRowProps) {
       {/* Phones only: remove sits beside the name. */}
       <div className="sm:hidden">{removeButton}</div>
 
-      <div className={`col-span-3 sm:col-span-1 ${CELL} ${DIVIDER}`}>
-        <Select
-          ariaLabel={`Credit hours for ${label}`}
-          className="w-full"
-          value={course.credits}
-          onChange={(credits) =>
-            updateGpaCourse(course.id, (c) => {
-              c.credits = credits;
-            })
-          }
-          options={Array.from({ length: GPA_MAX_CREDITS - GPA_MIN_CREDITS + 1 }, (_, i) => {
-            const n = GPA_MIN_CREDITS + i;
-            return { value: n, label: `${n} ${n === 1 ? "Credit" : "Credits"}` };
-          })}
-        />
-      </div>
+      {/* Phones: credit hours and grade side by side on their own line. Wider screens: two table cells. */}
+      <div className="col-span-3 grid grid-cols-[6.75rem_minmax(0,1fr)] gap-2 sm:contents">
+        <div className={`${CELL} ${DIVIDER}`}>
+          <Select
+            ariaLabel={`Credit hours for ${label}`}
+            className="w-full"
+            value={course.credits}
+            onChange={(credits) =>
+              updateGpaCourse(course.id, (c) => {
+                c.credits = credits;
+              })
+            }
+            options={Array.from({ length: GPA_MAX_CREDITS - GPA_MIN_CREDITS + 1 }, (_, i) => {
+              const n = GPA_MIN_CREDITS + i;
+              return { value: n, label: `${n} ${n === 1 ? "Credit" : "Credits"}` };
+            })}
+          />
+        </div>
 
-      <div className={`col-span-3 sm:col-span-1 ${CELL} ${DIVIDER}`}>
-        <Select
-          ariaLabel={`Grade for ${label}`}
-          className="w-full"
-          checkSide="left"
-          optionGrid={GRADE_GRID}
-          menuColumns={["GPA", "Grade", "Percentage"]}
-          value={course.grade ?? ""}
-          onChange={(letter) =>
-            updateGpaCourse(course.id, (c) => {
-              c.grade = letter || null;
-            })
-          }
-          display={
-            selected ? (
-              <span className={`grid items-center gap-3 tabular-nums ${GRADE_GRID}`}>
-                <span className="font-semibold">{selected.points.toFixed(2)}</span>
-                <span className="font-semibold">{selected.letter}</span>
-                <span className="text-muted">{rangeText(ranges[selected.letter])}</span>
-              </span>
-            ) : (
-              <span className="text-muted">N/A</span>
-            )
-          }
-          options={[
-            { value: "", label: "N/A" },
-            ...bands.map((b) => ({
-              value: b.letter,
-              label: b.letter,
-              columns: [b.points.toFixed(2), b.letter, rangeText(ranges[b.letter])],
-            })),
-          ]}
-        />
+        <div className={`min-w-0 ${CELL} ${DIVIDER}`}>
+          <Select
+            ariaLabel={`Grade for ${label}`}
+            className="w-full"
+            checkSide="left"
+            optionGrid={GRADE_GRID}
+            menuColumns={["GPA", "Grade", "Percentage"]}
+            value={course.grade ?? ""}
+            onChange={(letter) =>
+              updateGpaCourse(course.id, (c) => {
+                c.grade = letter || null;
+              })
+            }
+            display={
+              selected ? (
+                <span className={`grid items-center tabular-nums ${GRADE_DISPLAY_GRID}`}>
+                  <span className="font-semibold">{selected.points.toFixed(2)}</span>
+                  <span className="font-semibold">{selected.letter}</span>
+                  <span className="truncate text-muted">{rangeText(ranges[selected.letter])}</span>
+                </span>
+              ) : (
+                <span className="text-muted">N/A</span>
+              )
+            }
+            options={[
+              { value: "", label: "N/A" },
+              ...bands.map((b) => ({
+                value: b.letter,
+                label: b.letter,
+                columns: [b.points.toFixed(2), b.letter, rangeText(ranges[b.letter])],
+              })),
+            ]}
+          />
+        </div>
       </div>
 
       <div className={`hidden justify-center sm:flex sm:min-h-12 sm:items-center ${DIVIDER}`}>{removeButton}</div>

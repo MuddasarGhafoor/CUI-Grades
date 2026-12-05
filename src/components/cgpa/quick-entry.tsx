@@ -68,10 +68,17 @@ function Field({ def, value }: { def: FieldDef; value: string }) {
   const problem = def.kind === "credits" ? creditsProblem(value, def.max) : gpaProblem(value);
 
   return (
-    <div className="min-w-0">
-      <label htmlFor={id} className="mb-1 block text-xs font-medium text-muted">
+    <div className="flex min-w-0 flex-col">
+      <label htmlFor={id} className="block text-xs font-medium">
         {def.label}
       </label>
+      {/*
+        The hint sits under the title, and a problem takes its place, so the box never moves.
+        It grows to fill the field, so when one hint wraps to two lines the boxes in the row still line up.
+      */}
+      <p id={`${id}-hint`} className={`mb-1.5 mt-0.5 flex-1 text-[11px] leading-4 ${problem ? "text-err" : "text-muted"}`}>
+        {problem ?? def.hint}
+      </p>
       <input
         id={id}
         data-mark-input
@@ -87,9 +94,6 @@ function Field({ def, value }: { def: FieldDef; value: string }) {
         onKeyDown={handleMarkKeyDown}
         className={`field h-10 w-full text-[15px] font-medium tabular-nums ${problem ? "border-err" : ""}`}
       />
-      <p id={`${id}-hint`} className={`mt-1 text-[11px] ${problem ? "text-err" : "text-muted"}`}>
-        {problem ?? def.hint}
-      </p>
     </div>
   );
 }

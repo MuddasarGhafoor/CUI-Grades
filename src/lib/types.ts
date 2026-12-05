@@ -29,13 +29,25 @@ export type GpaCourse = {
   grade: string | null;
 };
 
-/** One semester in the CGPA page's semester-wise mode. Kept as strings so boxes can hold partial text. */
+/**
+ * One semester in the CGPA page's semester-wise mode. Kept as strings so boxes can hold partial text.
+ * A student types either the semester's GPA or the CGPA after it (see SemesterInput); each is kept,
+ * so switching back and forth never loses what was typed.
+ */
 export type Semester = {
   id: string;
   name: string;
   credits: string;
   gpa: string;
+  /** The CGPA right after this semester, as the portal shows it. */
+  cgpa: string;
 };
+
+/**
+ * What the student knows for each semester. gpa: the semester's own GPA (the CGPA is worked out).
+ * cgpa: the CGPA after each semester, as the portal lists it (each semester's GPA is worked out).
+ */
+export type SemesterInput = "gpa" | "cgpa";
 
 /** quick: CGPA so far plus this semester. semesters: every semester one by one. */
 export type CgpaMode = "quick" | "semesters";
@@ -53,6 +65,7 @@ export type CgpaData = {
   mode: CgpaMode;
   quick: QuickCgpa;
   semesters: Semester[];
+  semesterInput: SemesterInput;
 };
 
 export type VoiceMode = "continuous" | "push-to-talk";

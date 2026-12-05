@@ -1,21 +1,19 @@
 import { Icon } from "@/components/ui/icons";
+import { BOX, BOX_HEADER, SPLIT_ROW, THIRDS_ROW } from "@/components/ui/page-layout";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import {
   MAX_GPA,
   cgpaRemark,
   formatChange,
   formatChangePercent,
+  formatMargin,
   isFlat,
   type CgpaResult,
   type CgpaStep,
 } from "@/lib/cgpa";
 import { formatGpa, formatMarks } from "@/lib/format";
 import { TONE_CLASS, TONE_VAR, gpaTone } from "@/lib/tones";
-import { CGPA_MAIN_WIDTH } from "./layout";
-import { TrendChart } from "./trend-chart";
-
-const BOX = "card flex flex-col overflow-hidden";
-const BOX_HEADER = "border-b border-line px-4 py-2.5 text-sm font-semibold";
+import { TrendChart, TrendLegend } from "./trend-chart";
 
 /** Up, down or flat, with colour: "▲ +0.12 (+3.4%)". */
 function ChangeChip({ change, percent }: { change: number; percent: number | null }) {
@@ -30,6 +28,9 @@ function ChangeChip({ change, percent }: { change: number; percent: number | nul
     </span>
   );
 }
+
+const Muted = ({ children }: { children: React.ReactNode }) => <span className="font-normal text-muted">{children}</span>;
+const Dash = () => <Muted>-</Muted>;
 
 /** Big CGPA ring, the change since the step before, and a short remark. */
 function CgpaCard({ result }: { result: CgpaResult }) {
@@ -56,7 +57,7 @@ function CgpaCard({ result }: { result: CgpaResult }) {
         </ProgressRing>
 
         {result.cgpa === null ? (
-          <p className="text-xs text-muted">Enter credit hours and a GPA to see your CGPA</p>
+          <p className="text-xs text-muted">Fill in a row to see your CGPA</p>
         ) : result.change !== null && result.before !== null ? (
           <p className="flex flex-wrap items-center justify-center gap-1.5 text-xs text-muted">
             <ChangeChip change={result.change} percent={result.changePercent} />
@@ -76,79 +77,47 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
   return (
     <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]">
       <dt className="text-muted">{label}</dt>
-      <dd className="text-right font-semibold tabular-nums">{children}</dd>
+      <dd className="min-w-0 truncate text-right font-semibold tabular-nums">{children}</dd>
     </div>
   );
 }
 
-const Muted = ({ children }: { children: React.ReactNode }) => <span className="font-normal text-muted">{children}</span>;
-
 /** The numbers behind the CGPA, worded for the mode in use. */
 function DetailsCard({ result }: { result: CgpaResult }) {
   const step = (id: string) => result.steps.find((s) => s.id === id) ?? null;
-  const change =
-    result.change !== null ? <ChangeChip change={result.change} percent={result.changePercent} /> : <Muted>-</Muted>;
-
-  let rows: React.ReactNode;
-  if (result.mode === "quick") {
-    const before = step("previous");
-    const current = step("current");
-    rows = (
+  const change = result.change !== null ? <ChangeChip change={result.change} percent={result.changePercent} /> : <Dash />;
+  const credits = result.credits > 0 ? formatMarks(result.credits) : <Dash />;
+  const withNote = (s: CgpaStep | null, note: (s: CgpaStep) => string) =>
+    s ? (
       <>
-        <DetailRow label="CGPA Before">
-          {before ? (
-            <>
-              {before.gpa.toFixed(2)} <Muted>· {formatMarks(before.credits)} CH</Muted>
-            </>
-          ) : (
-            <Muted>-</Muted>
-          )}
-        </DetailRow>
-        <DetailRow label="This Semester GPA">
-          {current ? (
-            <>
-              {current.gpa.toFixed(2)} <Muted>· {formatMarks(current.credits)} CH</Muted>
-            </>
-          ) : (
-            <Muted>-</Muted>
-          )}
-        </DetailRow>
-        <DetailRow label="Total Credit Hours">{result.credits > 0 ? formatMarks(result.credits) : <Muted>-</Muted>}</DetailRow>
+        {s.gpa.toFixed(2)} <Muted>· {note(s)}</Muted>
+      </>
+    ) : (
+      <Dash />
+    );
+
+  const rows =
+    result.mode === "quick" ? (
+      <>
+        <DetailRow label="CGPA Before">{withNote(step("previous"), (s) => `${formatMarks(s.credits)} CH`)}</DetailRow>
+        <DetailRow label="This Semester GPA">{withNote(step("current"), (s) => `${formatMarks(s.credits)} CH`)}</DetailRow>
+        <DetailRow label="Total Credit Hours">{credits}</DetailRow>
         <DetailRow label="New CGPA">
           <span className="text-tone-violet">{formatGpa(result.cgpa)}</span>
         </DetailRow>
         <DetailRow label="Change">{change}</DetailRow>
       </>
-    );
-  } else {
-    rows = (
+    ) : (
       <>
         <DetailRow label="Semesters Counted">
           {result.counted} <Muted>of {result.total}</Muted>
         </DetailRow>
-        <DetailRow label="Total Credit Hours">{result.credits > 0 ? formatMarks(result.credits) : <Muted>-</Muted>}</DetailRow>
-        <DetailRow label="Highest GPA">
-          {result.best ? (
-            <>
-              {result.best.gpa.toFixed(2)} <Muted>· {result.best.label}</Muted>
-            </>
-          ) : (
-            <Muted>-</Muted>
-          )}
-        </DetailRow>
-        <DetailRow label="Lowest GPA">
-          {result.lowest ? (
-            <>
-              {result.lowest.gpa.toFixed(2)} <Muted>· {result.lowest.label}</Muted>
-            </>
-          ) : (
-            <Muted>-</Muted>
-          )}
-        </DetailRow>
+        <DetailRow label="Total Credit Hours">{credits}</DetailRow>
+        <DetailRow label="Highest GPA">{withNote(result.best, (s) => s.label)}</DetailRow>
+        <DetailRow label="Lowest GPA">{withNote(result.lowest, (s) => s.label)}</DetailRow>
         <DetailRow label="Last Change">{change}</DetailRow>
       </>
     );
-  }
 
   return (
     <section aria-label="Details" className={BOX}>
@@ -160,34 +129,36 @@ function DetailsCard({ result }: { result: CgpaResult }) {
 
 /** Quick mode: CGPA before, this semester's GPA and the new CGPA as bars out of 4.00. */
 function ComparisonCard({ result }: { result: CgpaResult }) {
-  const bars = result.steps.map((s) => ({
-    id: s.id,
-    label: s.kind === "cgpa" ? "CGPA Before" : "This Semester GPA",
-    value: s.gpa,
-  }));
-  if (result.steps.length === 2 && result.cgpa !== null) bars.push({ id: "new", label: "New CGPA", value: result.cgpa });
+  const value = (id: string) => result.steps.find((s) => s.id === id)?.gpa ?? null;
+  const bars = [
+    { id: "previous", label: "CGPA Before", value: value("previous") },
+    { id: "current", label: "This Semester GPA", value: value("current") },
+    { id: "new", label: "New CGPA", value: result.steps.length === 2 ? result.cgpa : null },
+  ];
 
   return (
     <section aria-label="Comparison" className={BOX}>
       <h2 className={BOX_HEADER}>Comparison</h2>
-      <ul className="space-y-3 px-4 py-4">
+      <ul className="flex flex-1 flex-col justify-center gap-4 px-4 py-4">
         {bars.map((bar) => {
-          const tone = gpaTone(bar.value) ?? "rose";
+          const tone = bar.value === null ? null : (gpaTone(bar.value) ?? "rose");
           const strong = bar.id === "new";
           return (
             <li key={bar.id}>
               <p className="flex items-baseline justify-between gap-3 text-xs">
                 <span className={strong ? "font-semibold" : "text-muted"}>{bar.label}</span>
-                <span className={`tabular-nums font-semibold ${TONE_CLASS[tone].text}`}>{bar.value.toFixed(2)}</span>
+                <span className={`tabular-nums font-semibold ${tone ? TONE_CLASS[tone].text : "text-muted"}`}>
+                  {bar.value === null ? "-" : bar.value.toFixed(2)}
+                </span>
               </p>
               <span
                 role="img"
-                aria-label={`${bar.label}: ${bar.value.toFixed(2)} of 4.00`}
+                aria-label={bar.value === null ? `${bar.label}: not filled in` : `${bar.label}: ${bar.value.toFixed(2)} of 4.00`}
                 className={`mt-1 block overflow-hidden rounded-full bg-surface-2 ${strong ? "h-2.5" : "h-1.5"}`}
               >
                 <span
                   className="block h-full rounded-full transition-[width] duration-500"
-                  style={{ width: `${(bar.value / MAX_GPA) * 100}%`, background: TONE_VAR[tone] }}
+                  style={{ width: `${((bar.value ?? 0) / MAX_GPA) * 100}%`, background: tone ? TONE_VAR[tone] : undefined }}
                 />
               </span>
             </li>
@@ -198,15 +169,44 @@ function ComparisonCard({ result }: { result: CgpaResult }) {
   );
 }
 
+/** Semester-wise mode: semester GPA and running CGPA as lines. */
+function TrendCard({ result }: { result: CgpaResult }) {
+  return (
+    <section aria-label="Trend" className={BOX}>
+      <header className={`flex items-center justify-between gap-3 ${BOX_HEADER}`}>
+        <h2>Trend</h2>
+        <TrendLegend />
+      </header>
+      <div className="flex flex-1 items-center px-4 py-4">
+        {result.steps.length > 0 ? (
+          <TrendChart points={result.steps} />
+        ) : (
+          <p className="w-full py-6 text-center text-[13px] text-muted">Your GPA and CGPA lines show up here.</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
 const BREAKDOWN = "grid grid-cols-[2.5rem_minmax(0,1fr)_3.5rem_3.5rem_4.5rem] sm:grid-cols-[3rem_minmax(0,1fr)_4.5rem_4rem_4rem_5rem]";
+
+/** Why some semesters aren't in the breakdown, in words that fit how they were typed. */
+function leftOutNote(result: CgpaResult): string | null {
+  const left = result.total - result.counted;
+  if (left <= 0) return null;
+  const semesters = `${left} ${left === 1 ? "semester is" : "semesters are"} left out`;
+  if (result.input === "gpa") return `${semesters} until both boxes are filled in correctly.`;
+  if (result.problem) return `${semesters}: counting stops at the semester whose numbers don't add up.`;
+  return `${semesters}. Each semester's GPA needs the one before it, so they count from the top down.`;
+}
 
 /** Semester-wise mode: every counted semester with its GPA, the CGPA after it and the change. */
 function BreakdownCard({ result }: { result: CgpaResult }) {
-  const skipped = result.total - result.counted;
+  const note = leftOutNote(result);
   return (
     <section aria-label="Semester breakdown" className={BOX}>
       <h2 className={BOX_HEADER}>Semester Breakdown</h2>
-      <div className="text-[13px]">
+      <div className="flex flex-1 flex-col text-[13px]">
         <div aria-hidden="true" className={`${BREAKDOWN} border-b border-line bg-surface-2/20 text-[11px] font-medium text-muted`}>
           <span className="py-1.5 text-center">#</span>
           <span className="border-l border-line px-3 py-1.5">Semester</span>
@@ -215,8 +215,11 @@ function BreakdownCard({ result }: { result: CgpaResult }) {
           <span className="border-l border-line px-3 py-1.5 text-right">CGPA</span>
           <span className="border-l border-line px-3 py-1.5 text-right">Change</span>
         </div>
+        {result.steps.length === 0 && (
+          <p className="m-auto px-4 py-6 text-center text-muted">No semesters counted yet.</p>
+        )}
         <ul>
-          {result.steps.map((s: CgpaStep) => {
+          {result.steps.map((s) => {
             const tone = gpaTone(s.gpa) ?? "rose";
             return (
               <li key={s.id} className={`${BREAKDOWN} h-11 items-center border-b border-line last:border-0`}>
@@ -251,59 +254,98 @@ function BreakdownCard({ result }: { result: CgpaResult }) {
             );
           })}
         </ul>
-        {skipped > 0 && (
-          <p className="border-t border-line px-4 py-2 text-xs text-muted">
-            {skipped} {skipped === 1 ? "semester is" : "semesters are"} left out until both boxes are filled in correctly.
-          </p>
+        {(note || result.margin !== null) && (
+          <div className="mt-auto space-y-1 border-t border-line px-4 py-2 text-xs text-muted">
+            {result.margin !== null && (
+              <p>GPAs are worked out from your CGPAs, so each can be off by up to {formatMargin(result.margin)}.</p>
+            )}
+            {note && <p>{note}</p>}
+          </div>
         )}
       </div>
     </section>
   );
 }
 
-/** The formula with the student's own numbers, so they can check it by hand. */
+/** The rule in words, then the sums with the student's own numbers, so they can check them by hand. */
 function WorkingCard({ result }: { result: CgpaResult }) {
+  let rule: React.ReactNode;
+  if (result.input === "cgpa") {
+    rule = (
+      <>
+        <p className="text-muted">
+          Your CGPA is an average over all your credit hours. Multiply the CGPA after a semester by all credit hours so
+          far, take away the CGPA before it times the credit hours before it, and what is left belongs to that semester
+          alone. Divide it by that semester&apos;s credit hours to get its GPA.
+        </p>
+        <p className="font-medium">
+          GPA = (CGPA after × credit hours so far − CGPA before × credit hours before) ÷ this semester&apos;s credit hours
+        </p>
+        <p className="text-muted">
+          The portal rounds every CGPA to 2 decimals, so a worked-out GPA can be a few hundredths off
+          {result.margin !== null && ` (up to ${formatMargin(result.margin)} here)`}. The first semester&apos;s GPA is
+          simply its CGPA.
+        </p>
+      </>
+    );
+  } else {
+    rule = (
+      <p className="text-muted">
+        CGPA = (credit hours × GPA, added up) ÷ (all credit hours)
+        {result.mode === "quick" && ". Your CGPA so far counts as one block of credit hours."}
+      </p>
+    );
+  }
+
   return (
-    <section aria-label="How it's worked out" className={BOX}>
+    <section aria-label="How it's worked out" className="card overflow-hidden">
       <h2 className={BOX_HEADER}>How It&apos;s Worked Out</h2>
       <div className="space-y-2 px-4 py-4 text-[13px]">
-        <p className="text-muted">
-          CGPA = (credit hours × GPA, added up) ÷ (all credit hours)
-          {result.mode === "quick" && ". Your CGPA so far counts as one block of credit hours."}
-        </p>
-        <p className="break-words rounded-lg bg-surface-2/50 px-3 py-2.5 font-mono text-[13px] leading-relaxed tabular-nums">
-          {result.formula}
-        </p>
+        {rule}
+        {result.working.length > 0 ? (
+          <div className="space-y-1 break-words rounded-lg bg-surface-2/50 px-3 py-2.5 font-mono text-[13px] leading-relaxed tabular-nums">
+            {result.working.map((line, i) => (
+              // Lines can repeat (same name and numbers), and they never reorder, so the index is a safe key.
+              <p key={i}>{line}</p>
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-lg bg-surface-2/50 px-3 py-2.5 text-muted">Your own numbers show up here once a row is filled in.</p>
+        )}
       </div>
     </section>
   );
 }
 
 /**
- * Results under the entry card, same width: CGPA ring and details side by side, then a chart
- * (comparison bars in quick mode, the trend in semester-wise mode), the breakdown and the working.
+ * Results under the entry card, at the same width.
+ * Quick: comparison, details and CGPA in one row (same height), then the working.
+ * Semester-wise: trend beside details, then the breakdown beside the CGPA (each pair the same height), then the working.
  */
 export function CgpaResults({ result }: { result: CgpaResult }) {
-  const hasData = result.steps.length > 0;
+  if (result.mode === "quick") {
+    return (
+      <>
+        <div className={THIRDS_ROW}>
+          <ComparisonCard result={result} />
+          <DetailsCard result={result} />
+          <CgpaCard result={result} />
+        </div>
+        <WorkingCard result={result} />
+      </>
+    );
+  }
   return (
-    <div className={`mx-auto w-full space-y-4 ${CGPA_MAIN_WIDTH}`}>
-      <div className="grid items-stretch gap-4 sm:grid-cols-2">
-        <CgpaCard result={result} />
+    <>
+      <div className={SPLIT_ROW}>
+        <TrendCard result={result} />
         <DetailsCard result={result} />
       </div>
-
-      {hasData && result.mode === "quick" && <ComparisonCard result={result} />}
-
-      {hasData && result.mode === "semesters" && (
-        <>
-          <section aria-label="Trend" className={`${BOX} p-4`}>
-            <TrendChart points={result.steps} />
-          </section>
-          <BreakdownCard result={result} />
-        </>
-      )}
-
-      {hasData && <WorkingCard result={result} />}
-    </div>
+      <div className={SPLIT_ROW}>
+        <BreakdownCard result={result} />
+        <CgpaCard result={result} />
+      </div>
+      <WorkingCard result={result} />
+    </>
   );
 }

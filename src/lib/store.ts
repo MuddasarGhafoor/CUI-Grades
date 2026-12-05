@@ -12,6 +12,7 @@ import type {
   Mark,
   QuickCgpa,
   Semester,
+  SemesterInput,
   Settings,
 } from "./types";
 
@@ -78,7 +79,7 @@ export function defaultGpaCourses(): GpaCourse[] {
 export const CGPA_DEFAULT_SEMESTERS = 2;
 
 export function createSemester(name = SEMESTER_DEFAULT_NAME): Semester {
-  return { id: newId(), name, credits: "", gpa: "" };
+  return { id: newId(), name, credits: "", gpa: "", cgpa: "" };
 }
 
 export function defaultSemesters(): Semester[] {
@@ -90,7 +91,7 @@ export function defaultQuickCgpa(): QuickCgpa {
 }
 
 export function defaultCgpaData(): CgpaData {
-  return { mode: "quick", quick: defaultQuickCgpa(), semesters: defaultSemesters() };
+  return { mode: "quick", quick: defaultQuickCgpa(), semesters: defaultSemesters(), semesterInput: "gpa" };
 }
 
 export function defaultSettings(): Settings {
@@ -172,6 +173,7 @@ function normalizeSemesters(raw: unknown): Semester[] {
     name: asString(s.name ?? s.label, SEMESTER_DEFAULT_NAME) || SEMESTER_DEFAULT_NAME,
     credits: asString(s.credits),
     gpa: asString(s.gpa),
+    cgpa: asString(s.cgpa),
   }));
   return semesters.length ? semesters : defaultSemesters();
 }
@@ -196,6 +198,7 @@ function normalizeCgpa(raw: Record<string, unknown>): CgpaData {
       currentGpa: asString(quick.currentGpa),
     },
     semesters: normalizeSemesters(cgpa.semesters),
+    semesterInput: cgpa.semesterInput === "cgpa" ? "cgpa" : "gpa",
   };
 }
 
@@ -369,6 +372,13 @@ export function resetGpaCourses() {
 export function setCgpaMode(mode: CgpaMode) {
   updateData((d) => {
     d.cgpa.mode = mode;
+  });
+}
+
+/** Semester-wise mode: type each semester's GPA, or the CGPA after it. */
+export function setSemesterInput(input: SemesterInput) {
+  updateData((d) => {
+    d.cgpa.semesterInput = input;
   });
 }
 

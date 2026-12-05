@@ -28,7 +28,21 @@ function shortLabel(label: string, max: number): string {
   return label.length > max ? `${label.slice(0, max - 1)}…` : label;
 }
 
-/** Semester GPA and running CGPA as lines. Sits inside the CGPA results panel. */
+/** Key for the two lines, shown in the trend card's header. */
+export function TrendLegend() {
+  return (
+    <ul className="flex gap-3 text-xs font-normal text-muted">
+      <li className="flex items-center gap-1.5">
+        <span className="h-0.5 w-4 rounded bg-tone-violet" /> CGPA
+      </li>
+      <li className="flex items-center gap-1.5">
+        <span className="h-0 w-4 border-t-2 border-dashed border-tone-blue" /> GPA
+      </li>
+    </ul>
+  );
+}
+
+/** Semester GPA and running CGPA as lines. Sits inside the trend card. */
 export function TrendChart({ points }: { points: ChartPoint[] }) {
   const [ref, width] = useElementWidth<HTMLDivElement>();
 
@@ -53,20 +67,8 @@ export function TrendChart({ points }: { points: ChartPoint[] }) {
   const last = points[points.length - 1];
 
   return (
-    <div>
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h3 className="text-sm font-semibold">Trend</h3>
-        <ul className="flex gap-3 text-xs text-muted">
-          <li className="flex items-center gap-1.5">
-            <span className="h-0.5 w-4 rounded bg-tone-violet" /> CGPA
-          </li>
-          <li className="flex items-center gap-1.5">
-            <span className="h-0 w-4 border-t-2 border-dashed border-tone-blue" /> GPA
-          </li>
-        </ul>
-      </div>
-
-      <div ref={ref} className="mt-3">
+    <div className="w-full">
+      <div ref={ref}>
         <svg
           width={width}
           height={HEIGHT}

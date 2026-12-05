@@ -1,8 +1,18 @@
-import { cgpaResult, formatChange, formatChangePercent, isFlat } from "../cgpa";
+import { cgpaResult, formatChange, formatChangePercent, formatMargin, isFlat, type CgpaResult } from "../cgpa";
 import { formatGpa, formatMarks } from "../format";
 import { gpaTone } from "../tones";
 import type { AppData } from "../types";
 import type { ExportDoc, ExportRow, ExportTone } from "./doc";
+
+/** The sum under the table: the CGPA formula, or how typed CGPAs were turned into GPAs. */
+function exportNote(result: CgpaResult): string | undefined {
+  if (result.steps.length === 0) return undefined;
+  if (result.input === "cgpa") {
+    const margin = result.margin === null ? "" : ` Each can be off by up to ${formatMargin(result.margin)}, as the portal rounds CGPA.`;
+    return `Each GPA = (CGPA after × credit hours so far − CGPA before × credit hours before) ÷ that semester's credit hours.${margin}`;
+  }
+  return `CGPA = ${result.working[0]}`;
+}
 
 /** The CGPA page's export, for whichever mode is on screen. Uses the CGPA page's data only. */
 export function buildCgpaExport(data: AppData): ExportDoc {
@@ -87,7 +97,7 @@ export function buildCgpaExport(data: AppData): ExportDoc {
         ],
     rows,
     emptyText: "No semesters yet.",
-    note: result.formula ? `CGPA = ${result.formula}` : undefined,
+    note: exportNote(result),
     ready: result.cgpa !== null,
     generatedAt: new Date(),
   };
