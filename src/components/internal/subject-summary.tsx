@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { ProgressRing } from "@/components/ui/progress-ring";
 import { creditShare, type CourseResult, type PartResult } from "@/lib/calc";
 import { formatMarks } from "@/lib/format";
-import { TONE_CLASS, gradeTone } from "@/lib/tones";
+import { TONE_CLASS, TONE_VAR, gradeTone } from "@/lib/tones";
 import { ComponentBars } from "./breakdown-bar";
 
 /**
@@ -39,60 +39,37 @@ function PartSummary({ part, share }: { part: PartResult; share: number | null }
   );
 }
 
-const RING = { r: 42, stroke: 8 };
-const CIRCUMFERENCE = 2 * Math.PI * RING.r;
-
-/** A ring filled to value ÷ max in the grade's colour, with the figure written in the middle. */
-function Ring({ value, max, color, label, children }: {
-  value: number;
-  max: number;
-  color: string;
-  label: string;
-  children: ReactNode;
-}) {
-  const fill = Math.min(1, Math.max(0, value / max));
-  return (
-    <div role="img" aria-label={label} className="relative size-28 shrink-0 lg:size-32">
-      <svg viewBox="0 0 100 100" className="size-full -rotate-90">
-        <circle cx="50" cy="50" r={RING.r} fill="none" strokeWidth={RING.stroke} className="stroke-surface-2" />
-        {fill > 0 && (
-          <circle
-            cx="50"
-            cy="50"
-            r={RING.r}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={RING.stroke}
-            strokeLinecap="round"
-            strokeDasharray={CIRCUMFERENCE}
-            strokeDashoffset={CIRCUMFERENCE * (1 - fill)}
-            className={`transition-[stroke-dashoffset] duration-500 ${color}`}
-          />
-        )}
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
-    </div>
-  );
-}
-
 const FIGURE_CARD = "card flex flex-col items-center justify-center gap-3 px-3 py-4 text-center";
 const FIGURE_LABEL = "text-xs font-medium text-muted";
-const RING_VALUE = "text-2xl font-semibold leading-none tabular-nums";
-const RING_NOTE = "mt-1 text-[11px] text-muted";
+/** Same ring as the GPA and CGPA pages: grey until there is something to show, then the grade's colour. */
+const RING_SIZE = 120;
+const RING_STROKE = 9;
+const RING_VALUE = "block font-display text-3xl leading-none tabular-nums";
+const RING_NOTE = "mt-1 block text-[11px] text-muted";
+
+const toneOf = (letter: string | undefined) => (letter ? (gradeTone(letter) ?? "rose") : null);
 
 /** The GPA the course's marks give, as a ring out of 4.00, with the grade under it. */
 function GpaCard({ result }: { result: CourseResult }) {
   const { grade } = result;
-  const tone = grade ? TONE_CLASS[gradeTone(grade.letter) ?? "rose"].text : "text-muted";
+  const tone = toneOf(grade?.letter);
+  const text = tone ? TONE_CLASS[tone].text : "text-muted";
   return (
     <div className={FIGURE_CARD}>
       <p className={FIGURE_LABEL}>GPA</p>
-      <Ring value={grade?.points ?? 0} max={4} color={tone} label={grade ? `GPA ${grade.points.toFixed(2)} of 4.00` : "No GPA yet"}>
-        <span className={RING_VALUE}>{grade ? grade.points.toFixed(2) : "-"}</span>
-        <span className={RING_NOTE}>of 4.00</span>
-      </Ring>
+      <ProgressRing
+        value={grade ? (grade.points / 4) * 100 : null}
+        color={tone ? TONE_VAR[tone] : "var(--line-strong)"}
+        size={RING_SIZE}
+        stroke={RING_STROKE}
+      >
+        <span>
+          <span className={`${RING_VALUE} ${text}`}>{grade ? grade.points.toFixed(2) : "-"}</span>
+          <span className={RING_NOTE}>of 4.00</span>
+        </span>
+      </ProgressRing>
       <p className="flex items-baseline gap-1.5 text-xs text-muted">
-        Grade <span className={`font-display text-xl leading-none ${tone}`}>{grade?.letter ?? "-"}</span>
+        Grade <span className={`font-display text-xl leading-none ${text}`}>{grade?.letter ?? "-"}</span>
       </p>
     </div>
   );
@@ -101,22 +78,26 @@ function GpaCard({ result }: { result: CourseResult }) {
 /** The course's marks as a ring out of 100: theory and lab by credit hours, as the bars add up. */
 function MarksCard({ result }: { result: CourseResult }) {
   const { grade } = result;
-  const tone = grade ? TONE_CLASS[gradeTone(grade.letter) ?? "rose"].text : "text-muted";
+  const tone = toneOf(grade?.letter);
   return (
     <div
       className={FIGURE_CARD}
       title="Quizzes and assignments count the boxes filled in. An empty midterm or final counts 0."
     >
       <p className={FIGURE_LABEL}>Marks</p>
-      <Ring
-        value={result.marks}
-        max={100}
-        color={tone}
-        label={result.started ? `${formatMarks(result.marks)} marks out of 100` : "No marks yet"}
+      <ProgressRing
+        value={result.started ? result.marks : null}
+        color={tone ? TONE_VAR[tone] : "var(--line-strong)"}
+        size={RING_SIZE}
+        stroke={RING_STROKE}
       >
-        <span className={RING_VALUE}>{result.started ? formatMarks(result.marks) : "-"}</span>
-        <span className={RING_NOTE}>of 100</span>
-      </Ring>
+        <span>
+          <span className={`${RING_VALUE} ${tone ? TONE_CLASS[tone].text : "text-muted"}`}>
+            {result.started ? formatMarks(result.marks) : "-"}
+          </span>
+          <span className={RING_NOTE}>of 100</span>
+        </span>
+      </ProgressRing>
       <p className="text-xs text-muted">
         {grade ? `Rounds to ${grade.roundedPercent}%` : "Nothing entered yet"}
         {grade && !result.complete && <span className="block text-[11px]">Empty exams count 0</span>}

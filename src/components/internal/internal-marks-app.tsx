@@ -62,7 +62,7 @@ export function InternalMarksApp() {
 
       <SubjectSummary result={result} />
 
-      <FinalTarget key={`target-${active.id}`} course={active} scale={scale} />
+      <FinalTarget key={`target-${active.id}`} course={active} scale={scale} open={settings.targetOpen} />
     </div>
   );
 }

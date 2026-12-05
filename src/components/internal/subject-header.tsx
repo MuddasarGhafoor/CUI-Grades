@@ -18,65 +18,59 @@ type SubjectHeaderProps = {
 };
 
 /**
- * The subject card. First row: the name, with Clear Marks and Delete Subject beside it.
- * Second row: theory and lab credits, then the total and the weight split worked out from them.
+ * The subject card, on one row on wide screens: name, theory and lab credits, the total and the
+ * weight split worked out from them, then Clear and Delete.
+ * Narrower screens: name with Clear and Delete, and the credits on the row under it.
  */
 export function SubjectHeader({ course, focusName = false }: SubjectHeaderProps) {
   const totalCredits = course.theoryCredits + course.labCredits;
+  const theoryShare = creditShare(course.theoryCredits, totalCredits);
+  const labShare = creditShare(course.labCredits, totalCredits);
+  const weightText = [
+    course.theoryCredits > 0 ? `Theory ${theoryShare}%` : null,
+    course.labCredits > 0 ? `Lab ${labShare}%` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return (
-    <section aria-label="Subject" className="card space-y-3 p-3">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-48 flex-1">
-          <label htmlFor="subject-name" className={LABEL}>
-            Subject Name
-          </label>
-          <input
-            id="subject-name"
-            autoComplete="off"
-            autoFocus={focusName}
-            onFocus={(e) => {
-              if (focusName) e.currentTarget.select();
-            }}
-            value={course.name}
-            onChange={(e) => {
-              const name = e.target.value;
-              updateCourse(course.id, (c) => {
-                c.name = name;
-              });
-            }}
-            onBlur={(e) => {
-              if (e.target.value.trim()) return;
-              updateCourse(course.id, (c) => {
-                c.name = "Untitled Subject";
-              });
-            }}
-            className="field w-full font-semibold"
-          />
-        </div>
-        <div className="flex gap-2">
-          <ConfirmButton
-            label="Clear Marks"
-            variant="outline"
-            onConfirm={() =>
-              updateCourse(course.id, (c) => {
-                c.marks = createCourseMarks();
-              })
-            }
-          />
-          <ConfirmButton
-            label="Delete Subject"
-            variant="danger"
-            onConfirm={() => removeCourse(course.id)}
-          />
-        </div>
+    <section aria-label="Subject" className="card flex flex-wrap items-end gap-3 p-3">
+      <div className="min-w-0 flex-1 basis-40">
+        <label htmlFor="subject-name" className={LABEL}>
+          Subject Name
+        </label>
+        <input
+          id="subject-name"
+          autoComplete="off"
+          autoFocus={focusName}
+          onFocus={(e) => {
+            if (focusName) e.currentTarget.select();
+          }}
+          value={course.name}
+          onChange={(e) => {
+            const name = e.target.value;
+            updateCourse(course.id, (c) => {
+              c.name = name;
+            });
+          }}
+          onBlur={(e) => {
+            if (e.target.value.trim()) return;
+            updateCourse(course.id, (c) => {
+              c.name = "Untitled Subject";
+            });
+          }}
+          className="field w-full font-semibold"
+        />
       </div>
 
-      {/* Phones: theory and lab side by side, then total and weight. Wider screens: all four in one row. */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {/*
+        Credits. Wide screens: in the same row as the name. Narrower: a full row under it
+        (phones: theory and lab side by side, then total and weight).
+      */}
+      <div className="order-last grid w-full grid-cols-2 gap-3 sm:grid-cols-4 lg:order-none lg:flex lg:w-auto">
         <CreditSelect
           label="Theory"
-          className="w-full"
+          className="w-full lg:w-28"
           value={course.theoryCredits}
           max={MAX_THEORY_CREDITS}
           disableZero={course.labCredits === 0}
@@ -88,7 +82,7 @@ export function SubjectHeader({ course, focusName = false }: SubjectHeaderProps)
         />
         <CreditSelect
           label="Lab"
-          className="w-full"
+          className="w-full lg:w-28"
           value={course.labCredits}
           max={MAX_LAB_CREDITS}
           disableZero={course.theoryCredits === 0}
@@ -109,20 +103,34 @@ export function SubjectHeader({ course, focusName = false }: SubjectHeaderProps)
             </output>
           </div>
 
-          {/* How much theory and lab count, from their credit hours: 3+1 → 75% / 25%. */}
-          <div className="min-w-0 flex-1">
+          {/* How much theory (T) and lab (L) count, from their credit hours: 3+1 → T 75%, L 25%. */}
+          <div className="min-w-0 flex-1 lg:flex-none">
             <span className={LABEL}>Weight</span>
-            <output aria-label="Theory and lab weight" className={`${READOUT} overflow-hidden whitespace-nowrap`}>
-              {course.theoryCredits > 0 && (
-                <span className="text-tone-blue">Theory {creditShare(course.theoryCredits, totalCredits)}%</span>
-              )}
+            <output
+              aria-label={`Weight: ${weightText}`}
+              title={weightText}
+              className={`${READOUT} overflow-hidden whitespace-nowrap`}
+            >
+              {course.theoryCredits > 0 && <span className="text-tone-blue">T {theoryShare}%</span>}
               {course.theoryCredits > 0 && course.labCredits > 0 && <span className="text-muted">·</span>}
-              {course.labCredits > 0 && (
-                <span className="text-tone-violet">Lab {creditShare(course.labCredits, totalCredits)}%</span>
-              )}
+              {course.labCredits > 0 && <span className="text-tone-violet">L {labShare}%</span>}
             </output>
           </div>
         </div>
+      </div>
+
+      <div className="flex gap-2">
+        <ConfirmButton
+          label="Clear"
+          title="Start this subject's marks over, with the usual boxes and totals"
+          variant="outline"
+          onConfirm={() =>
+            updateCourse(course.id, (c) => {
+              c.marks = createCourseMarks();
+            })
+          }
+        />
+        <ConfirmButton label="Delete" title="Delete this subject" variant="danger" onConfirm={() => removeCourse(course.id)} />
       </div>
     </section>
   );

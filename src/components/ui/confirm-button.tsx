@@ -7,6 +7,8 @@ type ConfirmButtonProps = {
   label: string;
   /** Text after the first click. Defaults to the label with a question mark: "Clear Marks?". */
   confirmLabel?: string;
+  /** Tooltip saying what it does, for short labels like "Clear". */
+  title?: string;
   onConfirm: () => void;
   /**
    * ghost: plain text (default). outline: neutral bordered. danger: red bordered.
@@ -32,7 +34,7 @@ const ARMED = `${buttonClass("danger")} border border-err/60 bg-err/10`;
 const ARMED_QUIET = `${QUIET_BASE} bg-err/10 text-err`;
 
 /** First click arms the button (it asks "Clear Marks?"), a second click within 3 seconds confirms. */
-export function ConfirmButton({ label, confirmLabel = `${label}?`, onConfirm, variant = "ghost" }: ConfirmButtonProps) {
+export function ConfirmButton({ label, confirmLabel = `${label}?`, title, onConfirm, variant = "ghost" }: ConfirmButtonProps) {
   const [armed, setArmed] = useState(false);
 
   useEffect(() => {
@@ -53,6 +55,7 @@ export function ConfirmButton({ label, confirmLabel = `${label}?`, onConfirm, va
         }
       }}
       onBlur={() => setArmed(false)}
+      title={armed ? "Click again to confirm" : title}
       className={armed ? (QUIET.has(variant) ? ARMED_QUIET : ARMED) : IDLE[variant]}
     >
       {armed ? confirmLabel : label}
