@@ -203,8 +203,10 @@ textarea:focus-visible,
   display: none;
 }
 
+/* A4 with these margins leaves 186 × 273 mm; PrintSheet shrinks the result sheet to fit that one page. */
 @page {
-  margin: 16mm;
+  size: A4;
+  margin: 12mm;
 }
 
 @media print {

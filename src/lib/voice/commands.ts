@@ -22,13 +22,6 @@ export const VOICE_COMMAND_GROUPS: { title: string; items: [say: string, does: s
     ],
   },
   {
-    title: "Grades",
-    items: [
-      ["grade b plus", "Uses B+ for this subject on the GPA page"],
-      ["grade from marks", "Goes back to the grade from marks"],
-    ],
-  },
-  {
     title: "Other",
     items: [
       ["go to gpa / cgpa / internal marks / guide", "Opens a page"],

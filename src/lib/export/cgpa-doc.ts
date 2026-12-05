@@ -1,29 +1,101 @@
-import { cgpaResult, formatChange, formatChangePercent, formatMargin, isFlat, type CgpaResult } from "../cgpa";
+import {
+  cgpaRemark,
+  cgpaResult,
+  formatChange,
+  formatChangePercent,
+  formatMargin,
+  isFlat,
+  leftOutNote,
+  type CgpaResult,
+  type CgpaStep,
+} from "../cgpa";
 import { formatGpa, formatMarks } from "../format";
 import { gpaTone } from "../tones";
 import type { AppData } from "../types";
-import type { ExportDoc, ExportRow, ExportTone } from "./doc";
+import type { ExportCell, ExportDetail, ExportDoc, ExportRow, ExportSection, ExportTone } from "./doc";
 
-/** The sum under the table: the CGPA formula, or how typed CGPAs were turned into GPAs. */
-function exportNote(result: CgpaResult): string | undefined {
-  if (result.steps.length === 0) return undefined;
-  if (result.input === "cgpa") {
-    const margin = result.margin === null ? "" : ` Each can be off by up to ${formatMargin(result.margin)}, as the portal rounds CGPA.`;
-    return `Each GPA = (CGPA after × credit hours so far − CGPA before × credit hours before) ÷ that semester's credit hours.${margin}`;
+const toneOf = (gpa: number): ExportTone => gpaTone(gpa) ?? "rose";
+const changeTone = (change: number): ExportTone => (isFlat(change) ? "blue" : change > 0 ? "green" : "rose");
+
+/** "+0.11 (+3.4%)", or null before there is a change. */
+function changeText(result: CgpaResult): string | null {
+  if (result.change === null) return null;
+  const percent = result.changePercent === null ? "" : ` (${formatChangePercent(result.changePercent)})`;
+  return `${formatChange(result.change)}${percent}`;
+}
+
+/** The numbers behind the CGPA, worded for the mode in use (as on the page's Details card). */
+function detailsSection(result: CgpaResult): ExportSection {
+  const step = (id: string) => result.steps.find((s) => s.id === id) ?? null;
+  const gpaOf = (label: string, s: CgpaStep | null, note: (s: CgpaStep) => string): ExportDetail =>
+    s ? { label, value: s.gpa.toFixed(2), note: note(s) } : { label, value: "-" };
+  const credits: ExportDetail = { label: "Total Credit Hours", value: result.credits > 0 ? formatMarks(result.credits) : "-" };
+  const change = changeText(result);
+  const changeItem = (label: string): ExportDetail =>
+    change === null || result.change === null ? { label, value: "-" } : { label, value: change, tone: changeTone(result.change) };
+
+  const items: ExportDetail[] =
+    result.mode === "quick"
+      ? [
+          gpaOf("CGPA Before", step("previous"), (s) => `${formatMarks(s.credits)} CH`),
+          gpaOf("This Semester GPA", step("current"), (s) => `${formatMarks(s.credits)} CH`),
+          credits,
+          { label: "New CGPA", value: formatGpa(result.cgpa), tone: "violet" },
+          changeItem("Change"),
+        ]
+      : [
+          { label: "Semesters Counted", value: `${result.counted} of ${result.total}` },
+          credits,
+          gpaOf("Highest GPA", result.best, (s) => s.label),
+          gpaOf("Lowest GPA", result.lowest, (s) => s.label),
+          changeItem("Last Change"),
+        ];
+
+  return {
+    kind: "details",
+    title: "Details",
+    items,
+    // Semester-wise: the remark sits here (quick mode shows it under the comparison bars).
+    footnote: result.mode === "semesters" && result.cgpa !== null ? cgpaRemark(result.cgpa) : undefined,
+  };
+}
+
+/** Quick mode: CGPA before, this semester's GPA and the new CGPA as bars, then the remark. */
+function comparisonSection(result: CgpaResult): ExportSection {
+  const value = (id: string) => result.steps.find((s) => s.id === id)?.gpa ?? null;
+  return {
+    kind: "bars",
+    title: "Comparison",
+    bars: [
+      { label: "CGPA Before", value: value("previous") },
+      { label: "This Semester GPA", value: value("current") },
+      { label: "New CGPA", value: result.steps.length === 2 ? result.cgpa : null, strong: true },
+    ],
+    footnote: result.cgpa === null ? undefined : cgpaRemark(result.cgpa),
+  };
+}
+
+/** Notes under the semesters table: rounding margin, a semester that can't be right, left-out semesters. */
+function semesterNotes(result: CgpaResult): string[] {
+  const notes: string[] = [];
+  if (result.input === "cgpa" && result.margin !== null) {
+    notes.push(`GPAs are worked out from the CGPAs typed in, so each can be off by up to ${formatMargin(result.margin)}.`);
   }
-  return `CGPA = ${result.working[0]}`;
+  if (result.problem) notes.push(`${result.problem.label}: ${result.problem.message}`);
+  const left = leftOutNote(result);
+  if (left) notes.push(left);
+  return notes;
 }
 
 /** The CGPA page's export, for whichever mode is on screen. Uses the CGPA page's data only. */
 export function buildCgpaExport(data: AppData): ExportDoc {
   const result = cgpaResult(data.cgpa);
   const quick = result.mode === "quick";
-  const toneOf = (gpa: number): ExportTone => gpaTone(gpa) ?? "rose";
 
-  let changeTone: ExportTone = "blue";
+  let changeStatTone: ExportTone = "blue";
   let changeNote = quick ? "Needs both rows" : "Needs two semesters";
   if (result.change !== null && result.before !== null) {
-    changeTone = isFlat(result.change) ? "blue" : result.change > 0 ? "green" : "rose";
+    changeStatTone = changeTone(result.change);
     changeNote = `${result.changePercent === null ? "" : `${formatChangePercent(result.changePercent)} `}from ${formatGpa(result.before)}`;
   }
 
@@ -35,8 +107,11 @@ export function buildCgpaExport(data: AppData): ExportDoc {
       note: quick ? "Before plus this semester" : `${result.counted} of ${result.total} semesters counted`,
       tone: "teal",
     },
-    { label: "Change", value: result.change === null ? "-" : formatChange(result.change), note: changeNote, tone: changeTone },
+    { label: "Change", value: result.change === null ? "-" : formatChange(result.change), note: changeNote, tone: changeStatTone },
   ];
+
+  const changeCell = (change: number | null): ExportCell =>
+    change === null ? { text: "-", muted: true } : { text: formatChange(change), strong: true, tone: changeTone(change) };
 
   const total: ExportRow | null =
     result.cgpa === null
@@ -55,6 +130,7 @@ export function buildCgpaExport(data: AppData): ExportDoc {
                 { text: formatMarks(result.credits), strong: true },
                 { text: "" },
                 { text: result.cgpa.toFixed(2), strong: true, tone: "violet" },
+                { text: "" },
               ],
         };
 
@@ -73,9 +149,27 @@ export function buildCgpaExport(data: AppData): ExportDoc {
           { text: formatMarks(s.credits), muted: true },
           { text: s.gpa.toFixed(2), strong: true, tone: toneOf(s.gpa) },
           { text: s.cgpa.toFixed(2), strong: true },
+          changeCell(s.change),
         ],
       }));
   if (total) rows.push(total);
+
+  const tableNotes = quick
+    ? result.steps.length === 1
+      ? ["Only one row is filled in, so the CGPA is that row's value. Fill in both rows to see the new CGPA."]
+      : []
+    : semesterNotes(result);
+
+  const sections: ExportSection[] = quick
+    ? [detailsSection(result), comparisonSection(result)]
+    : [
+        {
+          kind: "trend",
+          title: "Trend",
+          points: result.steps.map((s) => ({ label: s.short, gpa: s.gpa, cgpa: s.cgpa })),
+        },
+        detailsSection(result),
+      ];
 
   return {
     title: "CGPA Result",
@@ -86,18 +180,20 @@ export function buildCgpaExport(data: AppData): ExportDoc {
       ? [
           { label: "Entry", align: "left", width: 0.5 },
           { label: "Credit Hours", align: "center", width: 0.25 },
-          { label: "GPA", align: "right", width: 0.25 },
+          { label: "CGPA / GPA", align: "right", width: 0.25 },
         ]
       : [
-          { label: "#", align: "center", width: 0.08 },
-          { label: "Semester", align: "left", width: 0.38 },
-          { label: "Credits", align: "center", width: 0.16 },
-          { label: "GPA", align: "center", width: 0.18 },
-          { label: "CGPA", align: "right", width: 0.2 },
+          { label: "#", align: "center", width: 0.07 },
+          { label: "Semester", align: "left", width: 0.33 },
+          { label: "Credits", align: "center", width: 0.14 },
+          { label: "GPA", align: "center", width: 0.15 },
+          { label: "CGPA", align: "center", width: 0.15 },
+          { label: "Change", align: "right", width: 0.16 },
         ],
     rows,
     emptyText: "No semesters yet.",
-    note: exportNote(result),
+    tableNotes,
+    sections,
     ready: result.cgpa !== null,
     generatedAt: new Date(),
   };

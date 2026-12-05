@@ -1,12 +1,14 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { LogoMark } from "@/components/brand/logo";
-import { formatResultDate, type ExportCell, type ExportTone } from "@/lib/export/doc";
+import { formatResultDate, type ExportCell, type ExportSection } from "@/lib/export/doc";
 import { useAppData } from "@/lib/store";
 import { useIsClient } from "@/lib/use-is-client";
 import { EXPORTS, type ExportPage } from "./export-actions";
+import { PRINT, PRINT_TONE } from "./print-colors";
+import { PrintSection } from "./print-sections";
 
 /** Pages with a printable result, and which export each one uses. */
 const RESULT_PAGES: { path: string; page: ExportPage }[] = [
@@ -14,20 +16,38 @@ const RESULT_PAGES: { path: string; page: ExportPage }[] = [
   { path: "/cgpa-calculator", page: "cgpa" },
 ];
 
-/** Fixed print colours (paper is always light): text and soft background for each tone. */
-const PRINT_TONE: Record<ExportTone, { fg: string; bg: string }> = {
-  teal: { fg: "#0f766e", bg: "#ecfdf8" },
-  blue: { fg: "#1d4ed8", bg: "#eff6ff" },
-  violet: { fg: "#6d28d9", bg: "#f5f3ff" },
-  green: { fg: "#15803d", bg: "#dcfce7" },
-  amber: { fg: "#b45309", bg: "#fef3c7" },
-  rose: { fg: "#be123c", bg: "#ffe4e6" },
-};
+/** Printable area of the page in mm: A4 less the 12 mm margins set by @page in globals.css. */
+const PAGE_MM = { width: 186, height: 273 };
+const PX_PER_MM = 96 / 25.4;
 
-const PRINT = { line: "#e2e8f0", head: "#f1f5f9", muted: "#64748b" };
+/**
+ * Shrinks the sheet just enough to fit on one page. It is laid out off screen to measure it, then
+ * zoomed; its width grows by the same amount, so after zooming it still fills the page from edge
+ * to edge. A wider sheet wraps less, so it is measured again at the new width (twice at most).
+ */
+function fitToOnePage(sheet: HTMLElement) {
+  // A little room to spare, so rounding never pushes the last line onto a second page.
+  const limit = PAGE_MM.height * PX_PER_MM * 0.98;
+  const heightAt = (widthMm: number) => {
+    sheet.style.cssText = `display:block;position:absolute;left:-10000px;top:0;width:${widthMm}mm`;
+    return sheet.offsetHeight;
+  };
+  let zoom = 1;
+  for (let pass = 0; pass < 3; pass++) {
+    const printed = heightAt(PAGE_MM.width / zoom) * zoom;
+    if (printed <= limit) break;
+    zoom *= limit / printed;
+  }
+  if (zoom >= 1) {
+    sheet.style.cssText = "";
+    return;
+  }
+  const z = Math.floor(zoom * 1000) / 1000;
+  sheet.style.cssText = `zoom:${z};width:${(PAGE_MM.width / z).toFixed(1)}mm`;
+}
 
-const TH = "px-3.5 py-2.5 text-[9pt] font-semibold uppercase tracking-wide";
-const TD = "px-3.5 py-2.5";
+const TH = "px-3.5 py-2 text-[9pt] font-semibold uppercase tracking-wide";
+const TD = "px-3.5 py-2";
 const ALIGN = { left: "text-left", center: "text-center", right: "text-right" } as const;
 
 function Cell({ cell }: { cell: ExportCell }) {
@@ -39,6 +59,18 @@ function Cell({ cell }: { cell: ExportCell }) {
       </span>
     );
   }
+  if (cell.bar) {
+    // Text in the normal colour, with a thin bar under it in the cell's tone.
+    const fill = cell.bar.tone ? PRINT_TONE[cell.bar.tone].fg : undefined;
+    return (
+      <span className="block">
+        <span className={`block truncate ${cell.strong ? "font-semibold" : ""}`}>{cell.text}</span>
+        <span className="mt-1.5 block h-[5px] overflow-hidden rounded-full" style={{ background: PRINT.track }}>
+          <span className="block h-full rounded-full" style={{ width: `${fill ? cell.bar.percent : 0}%`, background: fill }} />
+        </span>
+      </span>
+    );
+  }
   const color = cell.tone ? PRINT_TONE[cell.tone].fg : cell.muted ? PRINT.muted : undefined;
   return (
     <span className={cell.strong ? "font-semibold" : undefined} style={{ color }}>
@@ -47,9 +79,21 @@ function Cell({ cell }: { cell: ExportCell }) {
   );
 }
 
+/** Half blocks two to a row, wide ones on a row of their own. */
+function Sections({ sections }: { sections: ExportSection[] }) {
+  return (
+    <div className="mt-5 grid grid-cols-2 gap-4">
+      {sections.map((section) => (
+        <PrintSection key={section.title} section={section} />
+      ))}
+    </div>
+  );
+}
+
 /**
- * A colourful, printer-friendly result sheet. On the GPA and CGPA pages, printing
- * (or "Save as PDF") shows only this sheet instead of the interactive page.
+ * A colourful, printer-friendly result sheet: the figures, the table with its notes, then the
+ * page's other result blocks (details, comparison bars, trend). On the GPA and CGPA pages,
+ * printing (or "Save as PDF") shows only this sheet instead of the interactive page.
  * Must be a direct child of <body>; the CSS in globals.css does the switching.
  */
 export function PrintSheet() {
@@ -58,12 +102,23 @@ export function PrintSheet() {
   const data = useAppData();
   const match = RESULT_PAGES.find((p) => pathname.startsWith(p.path)) ?? null;
   const active = match !== null;
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!active) return;
     const root = document.documentElement;
-    if (active) root.dataset.printSheet = "";
-    else delete root.dataset.printSheet;
+    root.dataset.printSheet = "";
+    const fit = () => {
+      if (sheetRef.current) fitToOnePage(sheetRef.current);
+    };
+    const reset = () => {
+      if (sheetRef.current) sheetRef.current.style.cssText = "";
+    };
+    window.addEventListener("beforeprint", fit);
+    window.addEventListener("afterprint", reset);
     return () => {
+      window.removeEventListener("beforeprint", fit);
+      window.removeEventListener("afterprint", reset);
       delete root.dataset.printSheet;
     };
   }, [active]);
@@ -74,9 +129,9 @@ export function PrintSheet() {
 
   return (
     // print-color-adjust keeps the background tints when printing or saving as PDF.
-    <div id="print-sheet" className="text-[10.5pt] text-[#0f172a] [-webkit-print-color-adjust:exact] [print-color-adjust:exact]">
+    <div ref={sheetRef} id="print-sheet" className="text-[10.5pt] text-[#0f172a] [-webkit-print-color-adjust:exact] [print-color-adjust:exact]">
       <header
-        className="flex items-center justify-between rounded-xl px-6 py-5"
+        className="flex items-center justify-between rounded-xl px-6 py-4"
         style={{ background: title.bg, border: `1px solid ${PRINT.line}` }}
       >
         <span className="flex items-center gap-2.5">
@@ -93,7 +148,7 @@ export function PrintSheet() {
         </span>
       </header>
 
-      <dl className="mt-7 grid grid-cols-3 gap-4">
+      <dl className="mt-5 grid grid-cols-3 gap-4">
         {doc.stats.map((s) => {
           const tone = PRINT_TONE[s.tone];
           return (
@@ -112,7 +167,7 @@ export function PrintSheet() {
         })}
       </dl>
 
-      <h2 className="mb-3 mt-8 text-[12pt] font-semibold">{doc.tableTitle}</h2>
+      <h2 className="mb-2.5 mt-6 text-[12pt] font-semibold">{doc.tableTitle}</h2>
       <div className="overflow-hidden rounded-xl" style={{ border: `1px solid ${PRINT.line}` }}>
         <table className="w-full table-fixed border-collapse">
           <thead>
@@ -135,6 +190,7 @@ export function PrintSheet() {
             {doc.rows.map((row, i) => (
               <tr
                 key={i}
+                className="break-inside-avoid"
                 style={{
                   borderTop: `1px solid ${PRINT.line}`,
                   background: row.highlight ? title.bg : i % 2 ? "#fafafa" : "#ffffff",
@@ -151,16 +207,15 @@ export function PrintSheet() {
         </table>
       </div>
 
-      {doc.note && (
-        <p className="mt-4 break-words font-mono text-[9.5pt]" style={{ color: PRINT.muted }}>
-          {doc.note}
-        </p>
+      {doc.tableNotes && doc.tableNotes.length > 0 && (
+        <ul className="mt-3 space-y-1 text-[9pt]" style={{ color: PRINT.muted }}>
+          {doc.tableNotes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
       )}
 
-      <footer className="mt-10 border-t pt-4 text-[8.5pt]" style={{ borderColor: PRINT.line, color: PRINT.muted }}>
-        Unofficial calculation on the CUI grading scale for students admitted in Fall 2021 or later. Not affiliated
-        with COMSATS University Islamabad.
-      </footer>
+      {doc.sections && doc.sections.length > 0 && <Sections sections={doc.sections} />}
     </div>
   );
 }

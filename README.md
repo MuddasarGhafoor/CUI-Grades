@@ -8,11 +8,14 @@ An unofficial student tool. Not affiliated with COMSATS University Islamabad.
 
 - **Internal Marks:** quizzes, assignments, midterms and finals for theory and lab, with every total already filled in. Enter or Tab jumps to the next box.
 - **Final Exam Target:** pick a grade and see the marks you need in the final.
-- **GPA Calculator:** a standalone page. Pick each course's grade and credit hours to get the semester GPA, with a bar for each course. Courses stay saved in the browser, and Reset starts over with six empty courses.
-- **CGPA Calculator:** a standalone page with two modes. Quick: your credit hours and CGPA so far plus this semester. Semester-wise: every semester's credit hours plus either its GPA or the CGPA after it, as the portal lists it, and the other one is worked out (so you can find each semester's GPA from the portal's CGPA list). Shows the CGPA, the change since the last step, a comparison or trend chart, a semester breakdown and the working. Saved in the browser until you press Reset.
-- **Voice Commands:** say "quiz 8 out of 10", "midterm 20", "new subject database systems", "grade b plus" and more, on the Internal Marks page. Choose between keep-listening and hold-to-talk.
-- **Guide:** the official grade scale, mark weights, how every number is worked out, and the full list of voice commands and shortcuts.
-- **Export:** on the GPA and CGPA pages, save the result as an image (shares straight to WhatsApp on phones) or print / save as PDF.
+- **GPA Calculator:** a standalone page. Pick each course's credit hours and grade. The grading table shows every course's GPA and grade with a bar out of 4.00, beside the semester GPA. Saved in the browser, and Reset starts over with six empty courses.
+- **CGPA Calculator:** a standalone page with two modes, each saved separately until you press Reset.
+  - *Quick:* a small table with your credit hours and CGPA so far, plus this semester's credit hours and GPA. Shows details, a comparison of the three figures with a short remark, and the new CGPA.
+  - *Semester-wise:* every semester's credit hours plus either the CGPA after it (as the portal lists it, the default) or its GPA. The other one is worked out, so you can find each semester's GPA from the portal's CGPA list. Shows a trend chart, details, a semester breakdown with the change, and the CGPA.
+  - Both show the working with your own numbers.
+- **Voice Commands:** say "quiz 8 out of 10", "midterm 20", "new subject database systems" and more, on the Internal Marks page. Choose between keep-listening and hold-to-talk.
+- **Guide:** the official grade scale, mark weights, how GPA and CGPA are worked out (with examples), and the full list of voice commands and shortcuts.
+- **Export:** on the GPA and CGPA pages, save the result as an image (shares straight to WhatsApp on phones) or print / save as PDF. The image is a compact summary. The printed sheet adds each course's grade bar (GPA), or the details, comparison bars, trend chart and notes such as left-out semesters (CGPA).
 - Dark and light themes. Everything is saved in the browser, so there are no accounts and no server.
 
 ## Grading

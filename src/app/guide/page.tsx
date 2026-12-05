@@ -1,3 +1,4 @@
+import { GpaCgpaGuide } from "@/components/guide/gpa-cgpa-guide";
 import { GradeScaleTable } from "@/components/guide/grade-scale-table";
 import { GuideSection } from "@/components/guide/guide-section";
 import { Shortcuts } from "@/components/guide/shortcuts";
@@ -11,7 +12,7 @@ export const metadata = pageMetadata({
   path: "/guide",
   title: "Guide",
   description:
-    "The official CUI grade scale, how quizzes, assignments, midterms and finals are weighted, keyboard shortcuts and every voice command.",
+    "The official CUI grade scale, how quizzes, assignments, midterms and finals are weighted, how GPA and CGPA are worked out, keyboard shortcuts and every voice command.",
 });
 
 export default function GuidePage() {
@@ -21,7 +22,7 @@ export default function GuidePage() {
         tone="amber"
         compact
         title="Guide"
-        description="The official grade scale CUI-Grades uses, how marks are weighted, and everything you can press or say."
+        description="The official grade scale CUI-Grades uses, how marks, GPA and CGPA are worked out, and everything you can press or say."
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -42,6 +43,14 @@ export default function GuidePage() {
           <WeightsTable />
         </SectionCard>
       </div>
+
+      <GuideSection
+        id="gpa-cgpa"
+        title="How GPA and CGPA Are Worked Out"
+        description="The sums behind the GPA and CGPA pages, each with an example you can check by hand."
+      >
+        <GpaCgpaGuide />
+      </GuideSection>
 
       <GuideSection
         id="shortcuts"

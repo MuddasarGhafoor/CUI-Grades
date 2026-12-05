@@ -8,7 +8,13 @@ import type { ExportDoc } from "./doc";
 export function buildGpaExport(data: AppData): ExportDoc {
   const page = gpaPageResult(data.gpaCourses, data.settings.gradeScale);
   const graded = page.rows.filter((r) => r.band).length;
+  const ungraded = page.rows.length - graded;
   const counted = formatMarks(page.gpa.credits);
+
+  const tableNotes =
+    ungraded > 0
+      ? [`${ungraded} ${ungraded === 1 ? "course has" : "courses have"} no grade yet, so ${ungraded === 1 ? "it isn't" : "they aren't"} counted in the GPA.`]
+      : [];
 
   return {
     title: "Semester Result",
@@ -27,17 +33,21 @@ export function buildGpaExport(data: AppData): ExportDoc {
       { label: "Grade", align: "center", width: 0.12 },
       { label: "GPA", align: "right", width: 0.13 },
     ],
-    rows: page.rows.map(({ course, band, range }, i) => ({
-      cells: [
-        { text: String(i + 1), muted: true },
-        { text: course.name, strong: true },
-        { text: String(course.credits), muted: true },
-        { text: range ? `${range}%` : "-", muted: true },
-        band ? { text: band.letter, badge: true, tone: gradeTone(band.letter) ?? "rose" } : { text: "N/A", muted: true },
-        band ? { text: band.points.toFixed(2), strong: true } : { text: "-", muted: true },
-      ],
-    })),
+    rows: page.rows.map(({ course, band, range, barPercent }, i) => {
+      const tone = band ? (gradeTone(band.letter) ?? "rose") : undefined;
+      return {
+        cells: [
+          { text: String(i + 1), muted: true },
+          { text: course.name, strong: true, bar: { percent: barPercent ?? 0, tone } },
+          { text: String(course.credits), muted: true },
+          { text: range ? `${range}%` : "-", muted: true },
+          band ? { text: band.letter, badge: true, tone } : { text: "N/A", muted: true },
+          band ? { text: band.points.toFixed(2), strong: true } : { text: "-", muted: true },
+        ],
+      };
+    }),
     emptyText: "No courses yet.",
+    tableNotes,
     ready: graded > 0,
     generatedAt: new Date(),
   };

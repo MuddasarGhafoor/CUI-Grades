@@ -2,12 +2,15 @@ import { Icon } from "@/components/ui/icons";
 import { BOX, BOX_HEADER, SPLIT_ROW, THIRDS_ROW } from "@/components/ui/page-layout";
 import { ProgressRing } from "@/components/ui/progress-ring";
 import {
+  CGPA_RULE,
+  GPA_FROM_CGPA_RULE,
   MAX_GPA,
   cgpaRemark,
   formatChange,
   formatChangePercent,
   formatMargin,
   isFlat,
+  leftOutNote,
   type CgpaResult,
   type CgpaStep,
 } from "@/lib/cgpa";
@@ -195,16 +198,6 @@ function TrendCard({ result }: { result: CgpaResult }) {
 
 const BREAKDOWN = "grid grid-cols-[2.5rem_minmax(0,1fr)_3.5rem_3.5rem_4.5rem] sm:grid-cols-[3rem_minmax(0,1fr)_4.5rem_4rem_4rem_5rem]";
 
-/** Why some semesters aren't in the breakdown, in words that fit how they were typed. */
-function leftOutNote(result: CgpaResult): string | null {
-  const left = result.total - result.counted;
-  if (left <= 0) return null;
-  const semesters = `${left} ${left === 1 ? "semester is" : "semesters are"} left out`;
-  if (result.input === "gpa") return `${semesters} until both boxes are filled in correctly.`;
-  if (result.problem) return `${semesters}: counting stops at the semester whose numbers don't add up.`;
-  return `${semesters}. Each semester's GPA needs the one before it, so they count from the top down.`;
-}
-
 /** Semester-wise mode: every counted semester with its GPA, the CGPA after it and the change. */
 function BreakdownCard({ result }: { result: CgpaResult }) {
   const note = leftOutNote(result);
@@ -283,9 +276,7 @@ function WorkingCard({ result }: { result: CgpaResult }) {
           far, take away the CGPA before it times the credit hours before it, and what is left belongs to that semester
           alone. Divide it by that semester&apos;s credit hours to get its GPA.
         </p>
-        <p className="font-medium">
-          GPA = (CGPA after × credit hours so far − CGPA before × credit hours before) ÷ this semester&apos;s credit hours
-        </p>
+        <p className="font-medium">{GPA_FROM_CGPA_RULE}</p>
         <p className="text-muted">
           The portal rounds every CGPA to 2 decimals, so a worked-out GPA can be a few hundredths off
           {result.margin !== null && ` (up to ${formatMargin(result.margin)} here)`}. The first semester&apos;s GPA is
@@ -296,7 +287,7 @@ function WorkingCard({ result }: { result: CgpaResult }) {
   } else {
     rule = (
       <p className="text-muted">
-        CGPA = (credit hours × GPA, added up) ÷ (all credit hours)
+        {CGPA_RULE}
         {result.mode === "quick" && ". Your CGPA so far counts as one block of credit hours."}
       </p>
     );

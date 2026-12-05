@@ -13,9 +13,8 @@ const M = 80;
 const P = 40;
 const HEAD_H = 56;
 const ROW = 72;
-/** Space between the big blocks (header, title, figures, table, footer). */
+/** Space between the big blocks (header, title, figures, table). */
 const GAP = 64;
-const NOTE_LINE = 30;
 
 const C = {
   bg: "#0b1120",
@@ -47,23 +46,6 @@ function fit(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): str
   return `${cut}…`;
 }
 
-/** Splits text into lines no wider than maxWidth, breaking at spaces. */
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  const lines: string[] = [];
-  let line = "";
-  for (const word of text.split(" ")) {
-    const next = line ? `${line} ${word}` : word;
-    if (line && ctx.measureText(next).width > maxWidth) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = next;
-    }
-  }
-  if (line) lines.push(line);
-  return lines;
-}
-
 function withAlpha(hex: string, alpha: number): string {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
@@ -90,12 +72,10 @@ function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, size: num
 export async function renderResultImage(doc: ExportDoc): Promise<Blob> {
   const display = cssFont("--font-carter-one", "Georgia, serif");
   const sans = cssFont("--font-geist-sans", "system-ui, sans-serif");
-  const mono = cssFont("--font-geist-mono", "ui-monospace, monospace");
   try {
     await Promise.all([
       document.fonts.load(`40px ${display}`),
       document.fonts.load(`24px ${sans}`),
-      document.fonts.load(`20px ${mono}`),
     ]);
   } catch {
     // Fallback fonts are fine.
@@ -105,10 +85,6 @@ export async function renderResultImage(doc: ExportDoc): Promise<Blob> {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not supported");
 
-  // The note (e.g. the CGPA working) can wrap, so measure it before sizing the canvas.
-  ctx.font = `20px ${mono}`;
-  const noteLines = doc.note ? wrap(ctx, doc.note, W - M * 2) : [];
-
   // Vertical layout, top to bottom, with the same generous gap between every block.
   const headerY = M;
   const titleY = headerY + 44 + GAP + 40;
@@ -117,10 +93,7 @@ export async function renderResultImage(doc: ExportDoc): Promise<Blob> {
   const cardY = statsY + statsH + GAP;
   const rows = Math.max(doc.rows.length, 1);
   const cardH = P + HEAD_H + rows * ROW + P / 2;
-  const noteY = cardY + cardH + 44;
-  const noteH = noteLines.length ? noteLines.length * NOTE_LINE + 12 : 0;
-  const footerY = cardY + cardH + GAP + noteH;
-  const H = footerY + 56 + M;
+  const H = cardY + cardH + M;
 
   // Setting the size clears the canvas and its settings, so drawing starts after this.
   canvas.width = W;
@@ -258,21 +231,6 @@ export async function renderResultImage(doc: ExportDoc): Promise<Blob> {
     });
   });
   ctx.textAlign = "left";
-
-  // Note under the table, e.g. the CGPA working.
-  if (noteLines.length) {
-    ctx.fillStyle = C.muted;
-    ctx.font = `20px ${mono}`;
-    noteLines.forEach((line, i) => ctx.fillText(line, M, noteY + i * NOTE_LINE));
-  }
-
-  // Footer.
-  ctx.fillStyle = C.line;
-  ctx.fillRect(M, footerY - 20, W - M * 2, 1);
-  ctx.fillStyle = C.muted;
-  ctx.font = `19px ${sans}`;
-  ctx.fillText("Unofficial calculation on the CUI grading scale (Fall 2021 onwards).", M, footerY + 10);
-  ctx.fillText("Not affiliated with COMSATS University Islamabad.", M, footerY + 40);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Could not create the image"))), "image/png");

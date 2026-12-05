@@ -42,7 +42,7 @@ export const CALCULATORS: NavItem[] = [
     shortLabel: "CGPA",
     name: "CGPA",
     title: "CGPA Calculator",
-    description: "Overall CGPA, quickly from your CGPA so far or semester by semester.",
+    description: "Overall CGPA from your CGPA so far, or semester by semester from the portal's list.",
   },
 ];
 
@@ -54,5 +54,5 @@ export const GUIDE: NavItem = {
   shortLabel: "Guide",
   name: "Guide",
   title: "Guide",
-  description: "The CUI grade scale, how marks are weighted, and every voice command.",
+  description: "The CUI grade scale, how marks, GPA and CGPA are worked out, and every voice command.",
 };

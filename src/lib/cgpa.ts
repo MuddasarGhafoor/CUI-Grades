@@ -98,7 +98,7 @@ export type CgpaResult = {
   /** Typed CGPAs: the largest rounding margin among the worked-out GPAs. */
   margin: number | null;
   /** Typed CGPAs: a semester whose numbers can't be right. Counting stops there. */
-  problem: { id: string; message: string } | null;
+  problem: { id: string; label: string; message: string } | null;
 };
 
 function entriesFor(data: CgpaData): Entry[] {
@@ -203,6 +203,7 @@ function fromCgpas(entries: Entry[]) {
     if (raw < -margin || raw > MAX_GPA + margin) {
       problem = {
         id: entry.id,
+        label: entry.label,
         message: `The GPA works out to ${two(raw)}, which isn't possible. Check this CGPA, and the credit hours of this and earlier semesters.`,
       };
       break;
@@ -250,6 +251,23 @@ export function cgpaResult(data: CgpaData): CgpaResult {
     margin: margins.length ? Math.max(...margins) : null,
     problem,
   };
+}
+
+/** The rule for typed GPAs, in words. */
+export const CGPA_RULE = "CGPA = (credit hours × GPA, added up) ÷ (all credit hours)";
+
+/** The rule for typed CGPAs (the portal's list), in words. */
+export const GPA_FROM_CGPA_RULE =
+  "GPA = (CGPA after × credit hours so far − CGPA before × credit hours before) ÷ this semester's credit hours";
+
+/** Why some semesters aren't counted, in words that fit how they were typed. Null when all are. */
+export function leftOutNote(result: CgpaResult): string | null {
+  const left = result.total - result.counted;
+  if (left <= 0) return null;
+  const semesters = `${left} ${left === 1 ? "semester is" : "semesters are"} left out`;
+  if (result.input === "gpa") return `${semesters} until both boxes are filled in correctly.`;
+  if (result.problem) return `${semesters}: counting stops at the semester whose numbers don't add up.`;
+  return `${semesters}. Each semester's GPA needs the one before it, so they count from the top down.`;
 }
 
 /** "±0.03": a rounding margin, rounded up to the next hundredth so it never understates. */

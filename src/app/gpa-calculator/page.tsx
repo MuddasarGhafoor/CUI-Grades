@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/site";
 export const metadata = pageMetadata({
   path: "/gpa-calculator",
   title: "GPA Calculator",
-  description: "Calculate your CUI semester GPA: pick each course's grade and credit hours.",
+  description: "Calculate your CUI semester GPA: pick each course's credit hours and grade, then save it as an image or PDF.",
 });
 
 export default function GpaCalculatorPage() {
