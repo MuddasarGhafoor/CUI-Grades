@@ -1,7 +1,19 @@
 import { useSyncExternalStore } from "react";
 import { ALL_COMPONENTS, type ComponentDef } from "./assessments";
+import { SEMESTER_DEFAULT_NAME } from "./cgpa";
 import { CUI_GRADE_SCALE, type GradeBand } from "./grading";
-import type { AppData, Course, CourseMarks, GpaCourse, Mark, Semester, Settings } from "./types";
+import type {
+  AppData,
+  CgpaData,
+  CgpaMode,
+  Course,
+  CourseMarks,
+  GpaCourse,
+  Mark,
+  QuickCgpa,
+  Semester,
+  Settings,
+} from "./types";
 
 /**
  * All app data lives in one localStorage entry. Components read it with useAppData()
@@ -62,14 +74,28 @@ export function defaultGpaCourses(): GpaCourse[] {
   return Array.from({ length: GPA_DEFAULT_COURSES }, () => createGpaCourse());
 }
 
-export function createSemester(label: string): Semester {
-  return { id: newId(), label, gpa: "", credits: "" };
+/** Semester-wise mode starts with two empty rows. */
+export const CGPA_DEFAULT_SEMESTERS = 2;
+
+export function createSemester(name = SEMESTER_DEFAULT_NAME): Semester {
+  return { id: newId(), name, credits: "", gpa: "" };
+}
+
+export function defaultSemesters(): Semester[] {
+  return Array.from({ length: CGPA_DEFAULT_SEMESTERS }, () => createSemester());
+}
+
+export function defaultQuickCgpa(): QuickCgpa {
+  return { previousCredits: "", previousCgpa: "", currentCredits: "", currentGpa: "" };
+}
+
+export function defaultCgpaData(): CgpaData {
+  return { mode: "quick", quick: defaultQuickCgpa(), semesters: defaultSemesters() };
 }
 
 export function defaultSettings(): Settings {
   return {
     gradeScale: CUI_GRADE_SCALE.map((band) => ({ ...band })),
-    includeCurrentSemester: true,
     voiceMode: "continuous",
     voiceLang: "en-US",
   };
@@ -81,7 +107,7 @@ export function defaultData(): AppData {
     courses: [],
     activeCourseId: null,
     gpaCourses: defaultGpaCourses(),
-    semesters: [],
+    cgpa: defaultCgpaData(),
     settings: defaultSettings(),
   };
 }
@@ -138,19 +164,46 @@ function normalizeScale(raw: unknown): GradeBand[] {
   return bands.length ? bands : defaultSettings().gradeScale;
 }
 
+function normalizeSemesters(raw: unknown): Semester[] {
+  if (!Array.isArray(raw)) return defaultSemesters();
+  const semesters = raw.filter(isObject).map((s) => ({
+    id: asString(s.id) || newId(),
+    // Older saves called the name "label".
+    name: asString(s.name ?? s.label, SEMESTER_DEFAULT_NAME) || SEMESTER_DEFAULT_NAME,
+    credits: asString(s.credits),
+    gpa: asString(s.gpa),
+  }));
+  return semesters.length ? semesters : defaultSemesters();
+}
+
+/**
+ * The CGPA page's data. Saves from before the redesign kept a plain `semesters` list at the top
+ * level; those semesters move into semester-wise mode so nobody loses what they typed.
+ */
+function normalizeCgpa(raw: Record<string, unknown>): CgpaData {
+  if (!isObject(raw.cgpa)) {
+    const old = Array.isArray(raw.semesters) && raw.semesters.length > 0;
+    return { ...defaultCgpaData(), mode: old ? "semesters" : "quick", semesters: normalizeSemesters(raw.semesters) };
+  }
+  const cgpa = raw.cgpa;
+  const quick: Record<string, unknown> = isObject(cgpa.quick) ? cgpa.quick : {};
+  return {
+    mode: cgpa.mode === "semesters" ? "semesters" : "quick",
+    quick: {
+      previousCredits: asString(quick.previousCredits),
+      previousCgpa: asString(quick.previousCgpa),
+      currentCredits: asString(quick.currentCredits),
+      currentGpa: asString(quick.currentGpa),
+    },
+    semesters: normalizeSemesters(cgpa.semesters),
+  };
+}
+
 function normalize(raw: unknown): AppData {
   const base = defaultData();
   if (!isObject(raw) || raw.version !== DATA_VERSION) return base;
 
   const courses = Array.isArray(raw.courses) ? raw.courses.filter(isObject).map(normalizeCourse) : [];
-  const semesters = Array.isArray(raw.semesters)
-    ? raw.semesters.filter(isObject).map((s) => ({
-        id: asString(s.id) || newId(),
-        label: asString(s.label, "Semester"),
-        gpa: asString(s.gpa),
-        credits: asString(s.credits),
-      }))
-    : [];
   const gpaCourses = Array.isArray(raw.gpaCourses)
     ? raw.gpaCourses.filter(isObject).map((g) => {
         const credits = Number(g.credits);
@@ -173,10 +226,9 @@ function normalize(raw: unknown): AppData {
     courses,
     activeCourseId: courses.some((c) => c.id === activeId) ? activeId : (courses[0]?.id ?? null),
     gpaCourses,
-    semesters,
+    cgpa: normalizeCgpa(raw),
     settings: {
       gradeScale: normalizeScale(settings.gradeScale),
-      includeCurrentSemester: settings.includeCurrentSemester !== false,
       voiceMode: settings.voiceMode === "push-to-talk" ? "push-to-talk" : "continuous",
       voiceLang: asString(settings.voiceLang, base.settings.voiceLang) || base.settings.voiceLang,
     },
@@ -312,23 +364,43 @@ export function resetGpaCourses() {
   });
 }
 
-export function addSemester(label: string, gpa = "", credits = ""): Semester {
-  const semester = { ...createSemester(label), gpa, credits };
+/* ---------- CGPA page (standalone: touches only d.cgpa) ---------- */
+
+export function setCgpaMode(mode: CgpaMode) {
   updateData((d) => {
-    d.semesters.push(semester);
+    d.cgpa.mode = mode;
   });
-  return semester;
+}
+
+export function updateQuickCgpa(field: keyof QuickCgpa, value: string) {
+  updateData((d) => {
+    d.cgpa.quick[field] = value;
+  });
+}
+
+export function addSemester() {
+  updateData((d) => {
+    d.cgpa.semesters.push(createSemester());
+  });
 }
 
 export function updateSemester(id: string, mutate: (semester: Semester) => void) {
   updateData((d) => {
-    const semester = d.semesters.find((s) => s.id === id);
+    const semester = d.cgpa.semesters.find((s) => s.id === id);
     if (semester) mutate(semester);
   });
 }
 
 export function removeSemester(id: string) {
   updateData((d) => {
-    d.semesters = d.semesters.filter((s) => s.id !== id);
+    d.cgpa.semesters = d.cgpa.semesters.filter((s) => s.id !== id);
+  });
+}
+
+/** Empties the mode on screen only: quick boxes, or back to two empty semesters. The other mode keeps its data. */
+export function resetCgpa(mode: CgpaMode) {
+  updateData((d) => {
+    if (mode === "quick") d.cgpa.quick = defaultQuickCgpa();
+    else d.cgpa.semesters = defaultSemesters();
   });
 }

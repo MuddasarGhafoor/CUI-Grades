@@ -4,8 +4,8 @@ import {
   type ComponentDef,
   type Part,
 } from "./assessments";
-import { bandForLetter, gradeForPercent, type GradeBand } from "./grading";
-import type { Course, Mark, Semester } from "./types";
+import { gradeForPercent, type GradeBand } from "./grading";
+import type { Course, Mark } from "./types";
 
 /* ---------- reading inputs ---------- */
 
@@ -166,29 +166,7 @@ export function courseResult(course: Course, scale: GradeBand[]): CourseResult {
   };
 }
 
-export type EffectiveGrade = { letter: string; points: number; source: "manual" | "marks" };
-
-/** The grade the GPA page uses: a typed letter wins over the grade from marks. */
-export function effectiveGrade(
-  course: Course,
-  result: CourseResult,
-  scale: GradeBand[],
-): EffectiveGrade | null {
-  if (course.manualGrade) {
-    const band = bandForLetter(course.manualGrade, scale);
-    if (band) return { letter: band.letter, points: band.points, source: "manual" };
-  }
-  if (result.gradeFromMarks) {
-    return {
-      letter: result.gradeFromMarks.letter,
-      points: result.gradeFromMarks.points,
-      source: "marks",
-    };
-  }
-  return null;
-}
-
-/* ---------- GPA and CGPA ---------- */
+/* ---------- GPA ---------- */
 
 export type GpaInput = { credits: number; points: number | null };
 export type GpaResult = { gpa: number | null; credits: number };
@@ -203,61 +181,4 @@ export function weightedGpa(items: GpaInput[]): GpaResult {
     credits += item.credits;
   }
   return { gpa: credits > 0 ? weightedSum / credits : null, credits };
-}
-
-export function semesterGpa(courses: Course[], scale: GradeBand[]): GpaResult {
-  return weightedGpa(
-    courses.map((course) => {
-      const result = courseResult(course, scale);
-      const grade = effectiveGrade(course, result, scale);
-      return { credits: result.credits, points: grade?.points ?? null };
-    }),
-  );
-}
-
-/** Reads a semester row from the CGPA page. Rows with a bad GPA or credits are skipped. */
-export function readSemester(semester: Semester): GpaInput {
-  const gpa = parseNumber(semester.gpa);
-  const credits = parseNumber(semester.credits);
-  const valid = gpa !== null && gpa >= 0 && gpa <= 4 && credits !== null && credits > 0;
-  return valid ? { credits, points: gpa } : { credits: 0, points: null };
-}
-
-export type TimelinePoint = {
-  id: string;
-  label: string;
-  gpa: number;
-  credits: number;
-  /** CGPA right after this semester. */
-  cgpa: number;
-};
-
-/** Valid semesters in order, each with the running CGPA. The current semester goes last. */
-export function cgpaTimeline(
-  semesters: Semester[],
-  current?: { id: string; label: string; result: GpaResult },
-): TimelinePoint[] {
-  const points: TimelinePoint[] = [];
-  let weightedSum = 0;
-  let credits = 0;
-  const push = (id: string, label: string, gpa: number, ch: number) => {
-    weightedSum += gpa * ch;
-    credits += ch;
-    points.push({ id, label, gpa, credits: ch, cgpa: weightedSum / credits });
-  };
-  for (const semester of semesters) {
-    const read = readSemester(semester);
-    if (read.points !== null) push(semester.id, semester.label, read.points, read.credits);
-  }
-  if (current && current.result.gpa !== null && current.result.credits > 0) {
-    push(current.id, current.label, current.result.gpa, current.result.credits);
-  }
-  return points;
-}
-
-/** CGPA = Σ (GPA × credit hours) / all credit hours, across past semesters plus the current one. */
-export function cumulativeGpa(semesters: Semester[], current?: GpaResult): GpaResult {
-  const items = semesters.map(readSemester);
-  if (current && current.gpa !== null) items.push({ credits: current.credits, points: current.gpa });
-  return weightedGpa(items);
 }

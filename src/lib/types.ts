@@ -29,20 +29,36 @@ export type GpaCourse = {
   grade: string | null;
 };
 
-/** A finished semester on the CGPA page. */
+/** One semester in the CGPA page's semester-wise mode. Kept as strings so boxes can hold partial text. */
 export type Semester = {
   id: string;
-  label: string;
-  gpa: string;
+  name: string;
   credits: string;
+  gpa: string;
+};
+
+/** quick: CGPA so far plus this semester. semesters: every semester one by one. */
+export type CgpaMode = "quick" | "semesters";
+
+/** The four boxes of the CGPA page's quick mode. */
+export type QuickCgpa = {
+  previousCredits: string;
+  previousCgpa: string;
+  currentCredits: string;
+  currentGpa: string;
+};
+
+/** Everything the CGPA page keeps. The CGPA page is standalone: no other page reads or writes this. */
+export type CgpaData = {
+  mode: CgpaMode;
+  quick: QuickCgpa;
+  semesters: Semester[];
 };
 
 export type VoiceMode = "continuous" | "push-to-talk";
 
 export type Settings = {
   gradeScale: GradeBand[];
-  /** Count this semester (worked out from the Internal Marks subjects) in the CGPA. */
-  includeCurrentSemester: boolean;
   voiceMode: VoiceMode;
   voiceLang: string;
 };
@@ -53,6 +69,7 @@ export type AppData = {
   activeCourseId: string | null;
   /** Courses on the GPA page. */
   gpaCourses: GpaCourse[];
-  semesters: Semester[];
+  /** The CGPA page's data. */
+  cgpa: CgpaData;
   settings: Settings;
 };

@@ -1,21 +1,21 @@
-import { formatGpa, formatMarks } from "./format";
-import { formatResultDate, type ResultSummary } from "./result-summary";
+import { formatResultDate, type ExportCell, type ExportDoc, type ExportTone } from "./doc";
 
 /**
- * Draws the result card on a canvas and returns a PNG. Drawn by hand instead of
+ * Draws a result card on a canvas and returns a PNG. Drawn by hand instead of
  * screenshotting the page, so it looks the same on every device and needs no library.
- * Dark brand colours read well in chat apps; each area keeps its colour (GPA blue, CGPA violet).
+ * Dark brand colours read well in chat apps.
  */
 
 const W = 1080;
 /** Outer margin around everything. */
 const M = 80;
-/** Padding inside the course table card. */
+/** Padding inside the table card. */
 const P = 40;
 const HEAD_H = 56;
 const ROW = 72;
 /** Space between the big blocks (header, title, figures, table, footer). */
 const GAP = 64;
+const NOTE_LINE = 30;
 
 const C = {
   bg: "#0b1120",
@@ -24,6 +24,9 @@ const C = {
   line: "#223049",
   fg: "#e8edf5",
   muted: "#8d9ab0",
+};
+
+const TONE: Record<ExportTone, string> = {
   teal: "#2dd4bf",
   blue: "#60a5fa",
   violet: "#a78bfa",
@@ -44,14 +47,21 @@ function fit(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): str
   return `${cut}…`;
 }
 
-/** Same grade colours as the site: A green, B blue, C amber, D and F rose. */
-function gradeColor(letter: string | null): string {
-  const first = letter?.charAt(0).toUpperCase();
-  if (first === "A") return C.green;
-  if (first === "B") return C.blue;
-  if (first === "C") return C.amber;
-  if (first === "D" || first === "F") return C.rose;
-  return C.muted;
+/** Splits text into lines no wider than maxWidth, breaking at spaces. */
+function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(next).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
 }
 
 function withAlpha(hex: string, alpha: number): string {
@@ -70,21 +80,34 @@ function drawLogo(ctx: CanvasRenderingContext2D, x: number, y: number, size: num
   const gap = size * (2.5 / 24);
   const heights = [9 / 24, 14 / 24, 20 / 24];
   heights.forEach((h, i) => {
-    ctx.fillStyle = i === 2 ? C.teal : C.fg;
+    ctx.fillStyle = i === 2 ? TONE.teal : C.fg;
     const barH = size * h;
     roundedRect(ctx, x + i * (bar + gap), y + size - barH, bar, barH, 3);
     ctx.fill();
   });
 }
 
-export async function renderResultImage(summary: ResultSummary): Promise<Blob> {
+export async function renderResultImage(doc: ExportDoc): Promise<Blob> {
   const display = cssFont("--font-carter-one", "Georgia, serif");
   const sans = cssFont("--font-geist-sans", "system-ui, sans-serif");
+  const mono = cssFont("--font-geist-mono", "ui-monospace, monospace");
   try {
-    await Promise.all([document.fonts.load(`40px ${display}`), document.fonts.load(`24px ${sans}`)]);
+    await Promise.all([
+      document.fonts.load(`40px ${display}`),
+      document.fonts.load(`24px ${sans}`),
+      document.fonts.load(`20px ${mono}`),
+    ]);
   } catch {
     // Fallback fonts are fine.
   }
+
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas is not supported");
+
+  // The note (e.g. the CGPA working) can wrap, so measure it before sizing the canvas.
+  ctx.font = `20px ${mono}`;
+  const noteLines = doc.note ? wrap(ctx, doc.note, W - M * 2) : [];
 
   // Vertical layout, top to bottom, with the same generous gap between every block.
   const headerY = M;
@@ -92,16 +115,16 @@ export async function renderResultImage(summary: ResultSummary): Promise<Blob> {
   const statsY = titleY + GAP;
   const statsH = 188;
   const cardY = statsY + statsH + GAP;
-  const rows = Math.max(summary.subjects.length, 1);
+  const rows = Math.max(doc.rows.length, 1);
   const cardH = P + HEAD_H + rows * ROW + P / 2;
-  const footerY = cardY + cardH + GAP;
+  const noteY = cardY + cardH + 44;
+  const noteH = noteLines.length ? noteLines.length * NOTE_LINE + 12 : 0;
+  const footerY = cardY + cardH + GAP + noteH;
   const H = footerY + 56 + M;
 
-  const canvas = document.createElement("canvas");
+  // Setting the size clears the canvas and its settings, so drawing starts after this.
   canvas.width = W;
   canvas.height = H;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas is not supported");
 
   ctx.fillStyle = C.bg;
   ctx.fillRect(0, 0, W, H);
@@ -115,64 +138,46 @@ export async function renderResultImage(summary: ResultSummary): Promise<Blob> {
   ctx.textAlign = "right";
   ctx.fillStyle = C.muted;
   ctx.font = `22px ${sans}`;
-  ctx.fillText(formatResultDate(summary.generatedAt), W - M, headerY + 22);
+  ctx.fillText(formatResultDate(doc.generatedAt), W - M, headerY + 22);
   ctx.textAlign = "left";
 
-  // Title with a short teal underline.
+  // Title with a short underline in the page's colour.
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = C.fg;
   ctx.font = `56px ${display}`;
-  ctx.fillText("Semester Result", M, titleY);
-  ctx.fillStyle = C.teal;
+  ctx.fillText(doc.title, M, titleY);
+  ctx.fillStyle = TONE[doc.tone];
   roundedRect(ctx, M, titleY + 16, 72, 6, 3);
   ctx.fill();
 
   // Three figure cards, each with its colour on a top strip and on the number.
-  const stats = [
-    {
-      label: "Semester GPA",
-      value: formatGpa(summary.semester.gpa),
-      note: `${formatMarks(summary.semester.credits)} credit hours`,
-      color: C.blue,
-    },
-    {
-      label: "Courses",
-      value: String(summary.subjects.length),
-      note: `${summary.subjects.filter((s) => s.letter).length} with a grade`,
-      color: C.teal,
-    },
-    {
-      label: "Credit Hours",
-      value: formatMarks(summary.subjects.reduce((sum, s) => sum + s.credits, 0)),
-      note: `${formatMarks(summary.semester.credits)} counted in the GPA`,
-      color: C.violet,
-    },
-  ];
   const gap = 24;
   const boxW = (W - M * 2 - gap * 2) / 3;
-  stats.forEach((stat, i) => {
+  doc.stats.forEach((stat, i) => {
     const bx = M + i * (boxW + gap);
+    const color = TONE[stat.tone];
     ctx.fillStyle = C.surface;
     roundedRect(ctx, bx, statsY, boxW, statsH, 16);
     ctx.fill();
     ctx.strokeStyle = C.line;
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = stat.color;
+    ctx.fillStyle = color;
     roundedRect(ctx, bx + 24, statsY, boxW - 48, 5, 3);
     ctx.fill();
+
     ctx.fillStyle = C.muted;
     ctx.font = `600 19px ${sans}`;
     ctx.fillText(stat.label.toUpperCase(), bx + 32, statsY + 54);
-    ctx.fillStyle = stat.color;
+    ctx.fillStyle = color;
     ctx.font = `62px ${display}`;
-    ctx.fillText(stat.value, bx + 32, statsY + 124);
+    ctx.fillText(fit(ctx, stat.value, boxW - 64), bx + 32, statsY + 124);
     ctx.fillStyle = C.muted;
     ctx.font = `19px ${sans}`;
     ctx.fillText(fit(ctx, stat.note, boxW - 64), bx + 32, statsY + 160);
   });
 
-  // Course table inside a padded card.
+  // Table inside a padded card.
   const cardX = M;
   const cardW = W - M * 2;
   ctx.fillStyle = C.surface;
@@ -184,75 +189,82 @@ export async function renderResultImage(summary: ResultSummary): Promise<Blob> {
 
   const left = cardX + P;
   const right = cardX + cardW - P;
-  /** Course names start after the # column. */
-  const nameX = left + 56;
-  // Column centres, spaced so the widest values ("Below 50%", the grade badge, "4.00") never touch.
-  const col = { credits: cardX + 500, percent: cardX + 640, grade: cardX + 770 };
-  const headTop = cardY + P;
+  const tableW = right - left;
+  // Each column's start and width from its share of the table.
+  let start = left;
+  const cols = doc.columns.map((column) => {
+    const width = column.width * tableW;
+    const col = { ...column, start, width };
+    start += width;
+    return col;
+  });
+  const anchor = (col: (typeof cols)[number]) =>
+    col.align === "left" ? col.start : col.align === "center" ? col.start + col.width / 2 : col.start + col.width;
 
+  const headTop = cardY + P;
   ctx.fillStyle = C.surface2;
-  roundedRect(ctx, left - 12, headTop, right - left + 24, HEAD_H, 10);
+  roundedRect(ctx, left - 12, headTop, tableW + 24, HEAD_H, 10);
   ctx.fill();
   ctx.fillStyle = C.muted;
   ctx.font = `600 19px ${sans}`;
   const headMid = headTop + HEAD_H / 2 + 7;
-  ctx.fillText("#", left, headMid);
-  ctx.fillText("COURSE", nameX, headMid);
-  ctx.textAlign = "center";
-  ctx.fillText("CREDITS", col.credits, headMid);
-  ctx.fillText("PERCENTAGE", col.percent, headMid);
-  ctx.fillText("GRADE", col.grade, headMid);
-  ctx.textAlign = "right";
-  ctx.fillText("GPA", right, headMid);
+  cols.forEach((col) => {
+    ctx.textAlign = col.align;
+    ctx.fillText(col.label.toUpperCase(), anchor(col), headMid);
+  });
   ctx.textAlign = "left";
 
   const firstRow = headTop + HEAD_H;
-  if (summary.subjects.length === 0) {
+  if (doc.rows.length === 0) {
     ctx.fillStyle = C.muted;
     ctx.font = `24px ${sans}`;
-    ctx.fillText("No courses yet.", left, firstRow + ROW / 2 + 8);
+    ctx.fillText(doc.emptyText, left, firstRow + ROW / 2 + 8);
   }
 
-  summary.subjects.forEach((s, i) => {
-    const top = firstRow + i * ROW;
-    const mid = top + ROW / 2 + 9;
-    if (i > 0) {
-      ctx.fillStyle = C.line;
-      ctx.fillRect(left, top, right - left, 1);
-    }
-    ctx.font = `26px ${sans}`;
-    ctx.fillStyle = C.muted;
-    ctx.fillText(String(i + 1), left, mid);
-    ctx.font = `500 26px ${sans}`;
-    ctx.fillStyle = C.fg;
-    ctx.fillText(fit(ctx, s.name, col.credits - nameX - 80), nameX, mid);
-
-    ctx.textAlign = "center";
-    ctx.font = `26px ${sans}`;
-    ctx.fillStyle = C.muted;
-    ctx.fillText(String(s.credits), col.credits, mid);
-    ctx.fillText(s.range ? `${s.range}%` : "-", col.percent, mid);
-
-    if (s.letter) {
-      const color = gradeColor(s.letter);
+  const drawCell = (cell: ExportCell, col: (typeof cols)[number], top: number, mid: number) => {
+    const x = anchor(col);
+    ctx.textAlign = col.align;
+    if (cell.badge && cell.tone) {
+      const color = TONE[cell.tone];
+      ctx.font = `700 24px ${sans}`;
+      const w = Math.max(68, ctx.measureText(cell.text).width + 28);
+      const bx = col.align === "left" ? x : col.align === "center" ? x - w / 2 : x - w;
       ctx.fillStyle = withAlpha(color, 0.16);
-      roundedRect(ctx, col.grade - 34, top + ROW / 2 - 18, 68, 36, 8);
+      roundedRect(ctx, bx, top + ROW / 2 - 18, w, 36, 8);
       ctx.fill();
       ctx.fillStyle = color;
-      ctx.font = `700 24px ${sans}`;
-      ctx.fillText(s.letter, col.grade, mid - 1);
-    } else {
-      ctx.fillStyle = C.muted;
-      ctx.font = `22px ${sans}`;
-      ctx.fillText("N/A", col.grade, mid);
+      ctx.fillText(cell.text, x, mid - 1);
+      return;
     }
+    ctx.font = `${cell.strong ? "600 " : ""}26px ${sans}`;
+    ctx.fillStyle = cell.tone ? TONE[cell.tone] : cell.muted ? C.muted : C.fg;
+    ctx.fillText(fit(ctx, cell.text, col.width - 16), x, mid);
+  };
 
-    ctx.textAlign = "right";
-    ctx.font = `600 26px ${sans}`;
-    ctx.fillStyle = s.points === null ? C.muted : C.fg;
-    ctx.fillText(s.points === null ? "-" : s.points.toFixed(2), right, mid);
-    ctx.textAlign = "left";
+  doc.rows.forEach((row, i) => {
+    const top = firstRow + i * ROW;
+    const mid = top + ROW / 2 + 9;
+    if (row.highlight) {
+      ctx.fillStyle = withAlpha(TONE[doc.tone], 0.1);
+      roundedRect(ctx, left - 12, top + 6, tableW + 24, ROW - 12, 10);
+      ctx.fill();
+    } else if (i > 0) {
+      ctx.fillStyle = C.line;
+      ctx.fillRect(left, top, tableW, 1);
+    }
+    row.cells.forEach((cell, c) => {
+      const col = cols[c];
+      if (col && cell.text) drawCell(cell, col, top, mid);
+    });
   });
+  ctx.textAlign = "left";
+
+  // Note under the table, e.g. the CGPA working.
+  if (noteLines.length) {
+    ctx.fillStyle = C.muted;
+    ctx.font = `20px ${mono}`;
+    noteLines.forEach((line, i) => ctx.fillText(line, M, noteY + i * NOTE_LINE));
+  }
 
   // Footer.
   ctx.fillStyle = C.line;

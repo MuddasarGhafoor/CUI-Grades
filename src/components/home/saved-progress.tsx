@@ -2,35 +2,22 @@
 
 import Link from "next/link";
 import { Icon } from "@/components/ui/icons";
-import { cumulativeGpa } from "@/lib/calc";
-import { formatGpa } from "@/lib/format";
 import { useAppData } from "@/lib/store";
 
 /**
- * A single compact row under the hero tagline: Internal Marks subjects and the CGPA page's CGPA.
- * The GPA page is standalone, so nothing from it is shown here.
+ * A single compact row under the hero tagline: how many Internal Marks subjects are saved.
+ * The GPA and CGPA pages are standalone, so nothing from them is shown here.
  * Renders nothing for first-time visitors, so the hero stays clean.
  */
 export function SavedProgress() {
   const data = useAppData();
-  if (data.courses.length === 0 && data.semesters.length === 0) return null;
-
-  const overall = cumulativeGpa(data.semesters);
-
-  const stats = [
-    { label: "Subjects", value: String(data.courses.length), tone: "text-tone-teal" },
-    { label: "CGPA", value: formatGpa(overall.gpa), tone: "text-tone-violet" },
-  ];
+  if (data.courses.length === 0) return null;
 
   return (
     <section aria-label="Saved progress" className="mt-6 flex max-w-xl flex-col items-start gap-3 border-t border-line pt-5">
-      <dl className="flex divide-x divide-line">
-        {stats.map((stat) => (
-          <div key={stat.label} className="px-4 first:pl-0">
-            <dt className="text-xs text-muted">{stat.label}</dt>
-            <dd className={`font-display text-2xl leading-tight tabular-nums ${stat.tone}`}>{stat.value}</dd>
-          </div>
-        ))}
+      <dl>
+        <dt className="text-xs text-muted">Subjects</dt>
+        <dd className="font-display text-2xl leading-tight tabular-nums text-tone-teal">{data.courses.length}</dd>
       </dl>
       <Link
         href="/internal-marks"

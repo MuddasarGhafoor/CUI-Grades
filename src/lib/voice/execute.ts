@@ -5,7 +5,6 @@ import { bandForLetter } from "../grading";
 import { findQuickEntryProblem, mergeQuickEntry, parseQuickEntry } from "../quick-entry";
 import {
   addCourse,
-  addSemester,
   getData,
   replaceData,
   setActiveCourse,
@@ -220,14 +219,6 @@ function run(cmd: VoiceCommand): VoiceOutcome {
           c.manualGrade = cmd.letter;
         });
         return done(label);
-      });
-    }
-
-    case "semester": {
-      const label = `Semester ${data.semesters.length + 1}: GPA ${cmd.gpa.toFixed(2)}, ${formatMarks(cmd.credits)} credits`;
-      return tracked(label, () => {
-        addSemester(`Semester ${data.semesters.length + 1}`, String(cmd.gpa), String(cmd.credits));
-        return done(`Added ${label}.`);
       });
     }
   }

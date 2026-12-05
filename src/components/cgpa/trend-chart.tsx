@@ -1,14 +1,24 @@
 "use client";
 
-import type { TimelinePoint } from "@/lib/calc";
 import { formatGpa } from "@/lib/format";
 import { useElementWidth } from "@/lib/use-element-width";
+
+/** One point on the chart: a semester's GPA and the CGPA right after it. */
+type ChartPoint = {
+  id: string;
+  /** Full name, for screen readers and tooltips. */
+  label: string;
+  /** Axis label, e.g. "S3". */
+  short: string;
+  gpa: number;
+  cgpa: number;
+};
 
 const HEIGHT = 180;
 const PAD = { top: 18, right: 18, bottom: 30, left: 34 };
 
 /** Lowest y value shown: rounded down to a half point, always showing at least one full point of range. */
-function yFloor(points: TimelinePoint[]): number {
+function yFloor(points: ChartPoint[]): number {
   const lowest = Math.min(...points.flatMap((p) => [p.gpa, p.cgpa]));
   const floor = Math.max(0, Math.floor((lowest - 0.25) * 2) / 2);
   return Math.min(floor, 3);
@@ -19,7 +29,7 @@ function shortLabel(label: string, max: number): string {
 }
 
 /** Semester GPA and running CGPA as lines. Sits inside the CGPA results panel. */
-export function TrendChart({ points }: { points: TimelinePoint[] }) {
+export function TrendChart({ points }: { points: ChartPoint[] }) {
   const [ref, width] = useElementWidth<HTMLDivElement>();
 
   if (points.length === 0) return null;
@@ -90,7 +100,7 @@ export function TrendChart({ points }: { points: TimelinePoint[] }) {
                 fontSize="11"
                 fill="var(--muted)"
               >
-                {shortLabel(p.label, maxChars)}
+                {shortLabel(p.short, maxChars)}
               </text>
             ) : null,
           )}

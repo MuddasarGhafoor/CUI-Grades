@@ -1,17 +1,8 @@
 import { ProgressRing } from "@/components/ui/progress-ring";
 import { formatGpa } from "@/lib/format";
 import type { GpaPageResult } from "@/lib/gpa";
-import { TONE_CLASS, TONE_VAR, gradeTone, type Tone } from "@/lib/tones";
+import { TONE_CLASS, TONE_VAR, gpaTone, gradeTone } from "@/lib/tones";
 import { GPA_MAIN_WIDTH } from "./layout";
-
-/** Ring colour for a GPA: green from 3.66 (A-), blue from 3.00, amber from 2.00, rose below. */
-function gpaTone(gpa: number | null): Tone | null {
-  if (gpa === null) return null;
-  if (gpa >= 3.66) return "green";
-  if (gpa >= 3) return "blue";
-  if (gpa >= 2) return "amber";
-  return "rose";
-}
 
 /**
  * Table columns: # | course | credits | GPA | grade. GPA and grade sit side by side with no divider

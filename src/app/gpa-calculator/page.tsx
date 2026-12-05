@@ -12,7 +12,7 @@ export const metadata = pageMetadata({
 export default function GpaCalculatorPage() {
   return (
     <>
-      <PageHeader tone="blue" title="GPA Calculator" actions={<ExportActions />} />
+      <PageHeader tone="blue" title="GPA Calculator" actions={<ExportActions page="gpa" />} />
       <GpaApp />
     </>
   );

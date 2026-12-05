@@ -2,36 +2,46 @@
 
 import { useState } from "react";
 import { buttonClass } from "@/components/ui/button";
-import { downloadBlob, renderResultImage } from "@/lib/result-image";
-import { buildResultSummary } from "@/lib/result-summary";
+import { buildCgpaExport } from "@/lib/export/cgpa-doc";
+import type { ExportDoc } from "@/lib/export/doc";
+import { buildGpaExport } from "@/lib/export/gpa-doc";
+import { downloadBlob, renderResultImage } from "@/lib/export/image";
 import { getData, useAppData } from "@/lib/store";
+import type { AppData } from "@/lib/types";
 import { useIsClient } from "@/lib/use-is-client";
 
-const FILENAME = "cui-grades-result.png";
+export type ExportPage = "gpa" | "cgpa";
 
-/** "Save image" and "Print or PDF" buttons for the GPA page. */
-export function ExportActions() {
+/** Each page exports only its own data. */
+export const EXPORTS: Record<ExportPage, { build: (data: AppData) => ExportDoc; filename: string; shareTitle: string }> = {
+  gpa: { build: buildGpaExport, filename: "cui-grades-gpa-result.png", shareTitle: "My semester result" },
+  cgpa: { build: buildCgpaExport, filename: "cui-grades-cgpa-result.png", shareTitle: "My CGPA" },
+};
+
+/** "Save Image" and "Print or PDF" buttons for the GPA and CGPA pages. */
+export function ExportActions({ page }: { page: ExportPage }) {
   const isClient = useIsClient();
   const data = useAppData();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!isClient) return null;
-  // Nothing to export until a GPA course has a grade.
-  const empty = !data.gpaCourses.some((c) => c.grade);
+  const { build, filename, shareTitle } = EXPORTS[page];
+  // Disabled until the page has something to show (a graded course, or a CGPA).
+  const empty = !build(data).ready;
 
   async function saveImage() {
     setBusy(true);
     setError(null);
     try {
-      const blob = await renderResultImage(buildResultSummary(getData()));
-      const file = new File([blob], FILENAME, { type: "image/png" });
+      const blob = await renderResultImage(build(getData()));
+      const file = new File([blob], filename, { type: "image/png" });
       // On phones, open the share sheet (WhatsApp etc.). On desktop, just download.
       const phone = window.matchMedia("(pointer: coarse)").matches;
       if (phone && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: "My semester result" });
+        await navigator.share({ files: [file], title: shareTitle });
       } else {
-        downloadBlob(blob, FILENAME);
+        downloadBlob(blob, filename);
       }
     } catch (e) {
       if (!(e instanceof DOMException && e.name === "AbortError")) {

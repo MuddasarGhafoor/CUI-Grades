@@ -68,6 +68,15 @@ export const TONE_CLASS: Record<
   },
 };
 
+/** Colour for a GPA or CGPA: green from 3.66 (A-), blue from 3.00, amber from 2.00, rose below. */
+export function gpaTone(gpa: number | null): Tone | null {
+  if (gpa === null) return null;
+  if (gpa >= 3.66) return "green";
+  if (gpa >= 3) return "blue";
+  if (gpa >= 2) return "amber";
+  return "rose";
+}
+
 /** Colour for a letter grade: green for A, blue for B, amber for C, rose for D and F. */
 export function gradeTone(letter: string | null | undefined): Tone | null {
   if (!letter) return null;

@@ -42,7 +42,7 @@ export const CALCULATORS: NavItem[] = [
     shortLabel: "CGPA",
     name: "CGPA",
     title: "CGPA Calculator",
-    description: "Overall CGPA across all your semesters so far.",
+    description: "Overall CGPA, quickly from your CGPA so far or semester by semester.",
   },
 ];
 

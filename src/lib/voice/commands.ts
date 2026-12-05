@@ -22,11 +22,10 @@ export const VOICE_COMMAND_GROUPS: { title: string; items: [say: string, does: s
     ],
   },
   {
-    title: "GPA and CGPA",
+    title: "Grades",
     items: [
       ["grade b plus", "Uses B+ for this subject on the GPA page"],
       ["grade from marks", "Goes back to the grade from marks"],
-      ["semester 3.45 with 18 credits", "Adds a past semester to the CGPA page"],
     ],
   },
   {

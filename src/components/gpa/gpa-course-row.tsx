@@ -6,8 +6,8 @@ import { bandRanges, sortScale, type GradeBand } from "@/lib/grading";
 import { GPA_DEFAULT_NAME, GPA_MAX_CREDITS, GPA_MIN_CREDITS, removeGpaCourse, updateGpaCourse } from "@/lib/store";
 import type { GpaCourse } from "@/lib/types";
 
-/** Columns shared by the header and every row: # | name | grade | credit hours | remove. */
-export const GPA_COLUMNS = "sm:grid-cols-[3rem_minmax(0,1fr)_16rem_8rem_3rem]";
+/** Columns shared by the header and every row: # | name | credit hours | grade | remove. */
+export const GPA_COLUMNS = "sm:grid-cols-[3rem_minmax(0,1fr)_8rem_16rem_3rem]";
 const CELL = "sm:flex sm:min-h-12 sm:items-center sm:px-3";
 const DIVIDER = "sm:border-l sm:border-line";
 
@@ -26,6 +26,7 @@ export function GpaColumnsHeader() {
     <div aria-hidden="true" className={`hidden border-b border-line bg-surface-2/20 sm:grid ${GPA_COLUMNS}`}>
       <span className={`${head} text-center`}>#</span>
       <span className={`${head} px-3 ${DIVIDER}`}>Course</span>
+      <span className={`${head} px-3 ${DIVIDER}`}>Credit Hours</span>
       {/* Three titles lined up with the dropdown's own columns (its padding, then the grid, then the arrow). */}
       <span className={`${head} px-3 ${DIVIDER}`}>
         <span className={`grid gap-3 pl-3 pr-[2.2rem] ${GRADE_GRID}`}>
@@ -34,7 +35,6 @@ export function GpaColumnsHeader() {
           <span>Percentage</span>
         </span>
       </span>
-      <span className={`${head} px-3 ${DIVIDER}`}>Credit Hours</span>
       <span className={`${head} ${DIVIDER}`} />
     </div>
   );
@@ -102,6 +102,23 @@ export function GpaCourseRow({ course, index, scale }: GpaCourseRowProps) {
 
       <div className={`col-span-3 sm:col-span-1 ${CELL} ${DIVIDER}`}>
         <Select
+          ariaLabel={`Credit hours for ${label}`}
+          className="w-full"
+          value={course.credits}
+          onChange={(credits) =>
+            updateGpaCourse(course.id, (c) => {
+              c.credits = credits;
+            })
+          }
+          options={Array.from({ length: GPA_MAX_CREDITS - GPA_MIN_CREDITS + 1 }, (_, i) => {
+            const n = GPA_MIN_CREDITS + i;
+            return { value: n, label: `${n} ${n === 1 ? "Credit" : "Credits"}` };
+          })}
+        />
+      </div>
+
+      <div className={`col-span-3 sm:col-span-1 ${CELL} ${DIVIDER}`}>
+        <Select
           ariaLabel={`Grade for ${label}`}
           className="w-full"
           checkSide="left"
@@ -132,23 +149,6 @@ export function GpaCourseRow({ course, index, scale }: GpaCourseRowProps) {
               columns: [b.points.toFixed(2), b.letter, rangeText(ranges[b.letter])],
             })),
           ]}
-        />
-      </div>
-
-      <div className={`col-span-3 sm:col-span-1 ${CELL} ${DIVIDER}`}>
-        <Select
-          ariaLabel={`Credit hours for ${label}`}
-          className="w-full"
-          value={course.credits}
-          onChange={(credits) =>
-            updateGpaCourse(course.id, (c) => {
-              c.credits = credits;
-            })
-          }
-          options={Array.from({ length: GPA_MAX_CREDITS - GPA_MIN_CREDITS + 1 }, (_, i) => {
-            const n = GPA_MIN_CREDITS + i;
-            return { value: n, label: `${n} ${n === 1 ? "Credit" : "Credits"}` };
-          })}
         />
       </div>
 

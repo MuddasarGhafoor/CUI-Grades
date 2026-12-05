@@ -15,7 +15,6 @@ export type VoiceCommand =
   | { type: "mark"; key: ComponentKey; index: number | null; obtained: number; total: number | null }
   | { type: "bulk"; key: ListKey; text: string }
   | { type: "grade"; letter: string | null }
-  | { type: "semester"; gpa: number; credits: number }
   | { type: "undo" }
   | { type: "help" }
   | { type: "stop" };
@@ -173,16 +172,6 @@ export function parseVoiceCommand(raw: string): ParseResult {
 
   const credits = n.match(/^(?:set\s+)?credits?(?:\s+hours?)?\s+(?:to\s+|are\s+)?(\d)(?:\s*(?:\+|plus|and)\s*(\d))?$/);
   if (credits) return ok({ type: "credits", theory: Number(credits[1]), lab: Number(credits[2] ?? 0) });
-
-  if (/^(?:add\s+)?(?:a\s+)?(?:new\s+)?semester\b/.test(n)) {
-    const nums = numberTokens(n).map((x) => x.obtained);
-    if (nums.length < 2) return fail('Say the GPA and credit hours, e.g. "semester 3.45 with 18 credits".');
-    let [gpa, ch] = nums.slice(-2);
-    if (gpa > 4 && ch <= 4) [gpa, ch] = [ch, gpa];
-    if (gpa < 0 || gpa > 4) return fail(`${gpa} isn't a GPA. It has to be between 0 and 4.`);
-    if (!(ch > 0)) return fail("Credit hours must be above 0.");
-    return ok({ type: "semester", gpa, credits: ch });
-  }
 
   const lab = /\blab\b/.test(n);
   let key: ComponentKey | null = null;

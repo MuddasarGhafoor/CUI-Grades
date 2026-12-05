@@ -1,17 +1,19 @@
 import { CgpaApp } from "@/components/cgpa/cgpa-app";
-import { CalculatorHeader } from "@/components/voice/calculator-header";
+import { ExportActions } from "@/components/export/export-actions";
+import { PageHeader } from "@/components/ui/page-header";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   path: "/cgpa-calculator",
   title: "CGPA Calculator",
-  description: "Calculate your overall CUI CGPA from each semester's GPA and credit hours.",
+  description:
+    "Calculate your CUI CGPA: enter your credit hours and CGPA so far plus this semester, or every semester one by one.",
 });
 
 export default function CgpaCalculatorPage() {
   return (
     <>
-      <CalculatorHeader tone="violet" title="CGPA Calculator" />
+      <PageHeader tone="violet" title="CGPA Calculator" actions={<ExportActions page="cgpa" />} />
       <CgpaApp />
     </>
   );
