@@ -9,7 +9,7 @@ import { useIsClient } from "@/lib/use-is-client";
 
 const FILENAME = "cui-grades-result.png";
 
-/** "Save image" and "Print or PDF" buttons for the GPA and CGPA pages. */
+/** "Save image" and "Print or PDF" buttons for the GPA page. */
 export function ExportActions() {
   const isClient = useIsClient();
   const data = useAppData();
@@ -17,8 +17,8 @@ export function ExportActions() {
   const [error, setError] = useState<string | null>(null);
 
   if (!isClient) return null;
-  // Nothing to export until a GPA course has a grade or a semester is added.
-  const empty = !data.gpaCourses.some((c) => c.grade) && data.semesters.length === 0;
+  // Nothing to export until a GPA course has a grade.
+  const empty = !data.gpaCourses.some((c) => c.grade);
 
   async function saveImage() {
     setBusy(true);

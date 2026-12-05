@@ -191,18 +191,18 @@ export function effectiveGrade(
 /* ---------- GPA and CGPA ---------- */
 
 export type GpaInput = { credits: number; points: number | null };
-export type GpaResult = { gpa: number | null; credits: number; qualityPoints: number };
+export type GpaResult = { gpa: number | null; credits: number };
 
 /** Credit-weighted average of grade points. Items without points are skipped. */
 export function weightedGpa(items: GpaInput[]): GpaResult {
-  let qualityPoints = 0;
+  let weightedSum = 0;
   let credits = 0;
   for (const item of items) {
     if (item.points === null || !(item.credits > 0)) continue;
-    qualityPoints += item.points * item.credits;
+    weightedSum += item.points * item.credits;
     credits += item.credits;
   }
-  return { gpa: credits > 0 ? qualityPoints / credits : null, credits, qualityPoints };
+  return { gpa: credits > 0 ? weightedSum / credits : null, credits };
 }
 
 export function semesterGpa(courses: Course[], scale: GradeBand[]): GpaResult {
@@ -238,12 +238,12 @@ export function cgpaTimeline(
   current?: { id: string; label: string; result: GpaResult },
 ): TimelinePoint[] {
   const points: TimelinePoint[] = [];
-  let qualityPoints = 0;
+  let weightedSum = 0;
   let credits = 0;
   const push = (id: string, label: string, gpa: number, ch: number) => {
-    qualityPoints += gpa * ch;
+    weightedSum += gpa * ch;
     credits += ch;
-    points.push({ id, label, gpa, credits: ch, cgpa: qualityPoints / credits });
+    points.push({ id, label, gpa, credits: ch, cgpa: weightedSum / credits });
   };
   for (const semester of semesters) {
     const read = readSemester(semester);
@@ -255,7 +255,7 @@ export function cgpaTimeline(
   return points;
 }
 
-/** CGPA = all quality points / all credit hours, across past semesters plus the current one. */
+/** CGPA = Σ (GPA × credit hours) / all credit hours, across past semesters plus the current one. */
 export function cumulativeGpa(semesters: Semester[], current?: GpaResult): GpaResult {
   const items = semesters.map(readSemester);
   if (current && current.gpa !== null) items.push({ credits: current.credits, points: current.gpa });

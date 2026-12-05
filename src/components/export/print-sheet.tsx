@@ -8,7 +8,7 @@ import { buildResultSummary, formatResultDate } from "@/lib/result-summary";
 import { useAppData } from "@/lib/store";
 import { useIsClient } from "@/lib/use-is-client";
 
-const RESULT_PAGES = ["/gpa-calculator", "/cgpa-calculator"];
+const RESULT_PAGES = ["/gpa-calculator"];
 
 /** Fixed print colours (paper is always light): grade badges and the two headline numbers. */
 const PRINT = {
@@ -36,7 +36,7 @@ const TH = "px-3.5 py-2.5 text-[9pt] font-semibold uppercase tracking-wide";
 const TD = "px-3.5 py-2.5";
 
 /**
- * A colourful, printer-friendly result sheet. On the GPA and CGPA pages, printing
+ * A colourful, printer-friendly result sheet. On the GPA page, printing
  * (or "Save as PDF") shows only this sheet instead of the interactive page.
  * Must be a direct child of <body>; the CSS in globals.css does the switching.
  */
@@ -57,7 +57,6 @@ export function PrintSheet() {
 
   if (!isClient || !active) return null;
   const summary = buildResultSummary(data);
-  // The GPA result only; the CGPA page keeps its own data.
   const totalCredits = summary.subjects.reduce((sum, s) => sum + s.credits, 0);
 
   const stats = [
@@ -114,12 +113,12 @@ export function PrintSheet() {
         <table className="w-full border-collapse text-left">
           <thead>
             <tr style={{ background: PRINT.head, color: PRINT.muted }}>
+              <th className={`${TH} w-12 text-center`}>#</th>
               <th className={TH}>Course</th>
               <th className={`${TH} text-center`}>Credits</th>
               <th className={`${TH} text-center`}>Percentage</th>
               <th className={`${TH} text-center`}>Grade</th>
               <th className={`${TH} text-right`}>GPA</th>
-              <th className={`${TH} text-right`}>Quality Points</th>
             </tr>
           </thead>
           <tbody className="tabular-nums">
@@ -127,6 +126,9 @@ export function PrintSheet() {
               const colors = gradeColors(s.letter);
               return (
                 <tr key={s.id} style={{ borderTop: `1px solid ${PRINT.line}`, background: i % 2 ? "#fafafa" : "#ffffff" }}>
+                  <td className={`${TD} text-center`} style={{ color: PRINT.muted }}>
+                    {i + 1}
+                  </td>
                   <td className={`${TD} font-medium`}>{s.name}</td>
                   <td className={`${TD} text-center`}>{s.credits}</td>
                   <td className={`${TD} text-center`} style={{ color: PRINT.muted }}>
@@ -142,7 +144,6 @@ export function PrintSheet() {
                     )}
                   </td>
                   <td className={`${TD} text-right font-semibold`}>{s.points === null ? "-" : s.points.toFixed(2)}</td>
-                  <td className={`${TD} text-right`}>{s.points === null ? "-" : formatMarks(s.points * s.credits)}</td>
                 </tr>
               );
             })}

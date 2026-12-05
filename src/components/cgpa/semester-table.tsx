@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons";
 import { parseNumber, type GpaResult, type TimelinePoint } from "@/lib/calc";
@@ -156,12 +155,7 @@ export function SemesterTable({ semesters, timeline, current, currentId, include
             }}
             className="size-4 accent-[var(--accent)]"
           />
-          <span className="truncate">
-            This Semester{" "}
-            <Link href="/gpa-calculator" className="text-xs text-accent hover:underline">
-              (GPA Page)
-            </Link>
-          </span>
+          <span className="truncate">This Semester</span>
         </label>
         {current.gpa === null ? (
           <span className="col-span-3 text-right text-xs text-muted">No Grades Yet</span>

@@ -14,10 +14,10 @@ function gpaTone(gpa: number | null): Tone | null {
 }
 
 /**
- * Table columns: course | credits | GPA | grade. GPA and grade sit side by side with no divider
+ * Table columns: # | course | credits | GPA | grade. GPA and grade sit side by side with no divider
  * between them, so they read as one result but still line up row to row.
  */
-const COLUMNS = "grid-cols-[minmax(0,1fr)_4rem_4rem_4rem]";
+const COLUMNS = "grid-cols-[3rem_minmax(0,1fr)_4rem_4rem_4rem]";
 
 const BOX = "card flex flex-col overflow-hidden";
 const BOX_HEADER = "border-b border-line px-4 py-2.5 text-sm font-semibold";
@@ -38,18 +38,23 @@ export function GpaResult({ result }: { result: GpaPageResult }) {
         <h2 className={BOX_HEADER}>Grading</h2>
         <div className="text-[13px]">
           <div aria-hidden="true" className={`grid ${COLUMN_HEAD} ${COLUMNS}`}>
-            <span className="py-1.5 pl-4 pr-3">Course</span>
+            <span className="py-1.5 text-center">#</span>
+            <span className="border-l border-line px-3 py-1.5">Course</span>
             <span className="border-l border-line px-3 py-1.5 text-center">Credits</span>
             <span className="border-l border-line py-1.5 pl-3">GPA</span>
             <span className="py-1.5 pr-3 text-center">Grade</span>
           </div>
           <ul>
-            {rows.map(({ course, band }) => {
+            {rows.map(({ course, band }, i) => {
               const tone = band ? (gradeTone(band.letter) ?? "rose") : null;
               return (
                 <li key={course.id} className={`grid h-11 items-center border-b border-line last:border-0 ${COLUMNS}`}>
-                  <span className="truncate pl-4 pr-3 font-medium" title={course.name}>
-                    {course.name}
+                  <span className="text-center font-medium tabular-nums text-muted">{i + 1}</span>
+                  <span
+                    className="flex items-center self-stretch truncate border-l border-line px-3 font-medium"
+                    title={course.name}
+                  >
+                    <span className="truncate">{course.name}</span>
                   </span>
                   <span className="flex items-center justify-center self-stretch border-l border-line px-3 tabular-nums text-muted">
                     {course.credits}
@@ -82,13 +87,14 @@ export function GpaResult({ result }: { result: GpaPageResult }) {
         <section aria-label="Course bars" className={BOX}>
           <h2 className={BOX_HEADER}>By Course</h2>
           <ul className="flex flex-1 flex-col justify-center gap-3 px-4 py-4">
-            {rows.map(({ course, band, range, barPercent }) => {
+            {rows.map(({ course, band, range, barPercent }, i) => {
               const tone = band ? (gradeTone(band.letter) ?? "rose") : null;
               return (
                 <li key={course.id}>
-                  {/* Course name and its GPA on top, the bar underneath. */}
+                  {/* Number and course name with its GPA on top, the bar underneath. */}
                   <p className="flex items-baseline justify-between gap-3 text-xs">
                     <span className="truncate" title={course.name}>
+                      <span className="mr-1.5 tabular-nums text-muted">{i + 1}</span>
                       {course.name}
                     </span>
                     <span
@@ -99,7 +105,7 @@ export function GpaResult({ result }: { result: GpaPageResult }) {
                   </p>
                   <span
                     role="img"
-                    aria-label={band ? `${course.name}: ${band.letter}, ${range}%` : `${course.name}: no grade`}
+                    aria-label={band ? `${i + 1}. ${course.name}: ${band.letter}, ${range}%` : `${i + 1}. ${course.name}: no grade`}
                     className="mt-1 block h-1.5 overflow-hidden rounded-full bg-surface-2"
                   >
                     <span

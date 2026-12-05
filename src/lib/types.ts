@@ -15,11 +15,11 @@ export type Course = {
   theoryCredits: number;
   labCredits: number;
   marks: CourseMarks;
-  /** Letter grade typed on the GPA page. When set, it replaces the grade from marks. */
+  /** Letter grade set with the voice command "grade B plus". When set, it replaces the grade from marks. */
   manualGrade: string | null;
 };
 
-/** A course on the GPA page. Separate from the Internal Marks subjects. */
+/** A course on the GPA page. The GPA page is standalone: no other page reads or writes these. */
 export type GpaCourse = {
   id: string;
   name: string;
@@ -41,7 +41,7 @@ export type VoiceMode = "continuous" | "push-to-talk";
 
 export type Settings = {
   gradeScale: GradeBand[];
-  /** Count the GPA page's semester in the CGPA. */
+  /** Count this semester (worked out from the Internal Marks subjects) in the CGPA. */
   includeCurrentSemester: boolean;
   voiceMode: VoiceMode;
   voiceLang: string;

@@ -142,7 +142,6 @@ export async function renderResultImage(summary: ResultSummary): Promise<Blob> {
       color: C.teal,
     },
     {
-      // The GPA result only; the CGPA page keeps its own data.
       label: "Credit Hours",
       value: formatMarks(summary.subjects.reduce((sum, s) => sum + s.credits, 0)),
       note: `${formatMarks(summary.semester.credits)} counted in the GPA`,
@@ -185,6 +184,8 @@ export async function renderResultImage(summary: ResultSummary): Promise<Blob> {
 
   const left = cardX + P;
   const right = cardX + cardW - P;
+  /** Course names start after the # column. */
+  const nameX = left + 56;
   // Column centres, spaced so the widest values ("Below 50%", the grade badge, "4.00") never touch.
   const col = { credits: cardX + 500, percent: cardX + 640, grade: cardX + 770 };
   const headTop = cardY + P;
@@ -195,7 +196,8 @@ export async function renderResultImage(summary: ResultSummary): Promise<Blob> {
   ctx.fillStyle = C.muted;
   ctx.font = `600 19px ${sans}`;
   const headMid = headTop + HEAD_H / 2 + 7;
-  ctx.fillText("COURSE", left, headMid);
+  ctx.fillText("#", left, headMid);
+  ctx.fillText("COURSE", nameX, headMid);
   ctx.textAlign = "center";
   ctx.fillText("CREDITS", col.credits, headMid);
   ctx.fillText("PERCENTAGE", col.percent, headMid);
@@ -218,9 +220,12 @@ export async function renderResultImage(summary: ResultSummary): Promise<Blob> {
       ctx.fillStyle = C.line;
       ctx.fillRect(left, top, right - left, 1);
     }
+    ctx.font = `26px ${sans}`;
+    ctx.fillStyle = C.muted;
+    ctx.fillText(String(i + 1), left, mid);
     ctx.font = `500 26px ${sans}`;
     ctx.fillStyle = C.fg;
-    ctx.fillText(fit(ctx, s.name, col.credits - left - 80), left, mid);
+    ctx.fillText(fit(ctx, s.name, col.credits - nameX - 80), nameX, mid);
 
     ctx.textAlign = "center";
     ctx.font = `26px ${sans}`;

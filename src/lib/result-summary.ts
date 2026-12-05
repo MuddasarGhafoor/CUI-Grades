@@ -1,10 +1,10 @@
-import { cgpaTimeline, type GpaResult, type TimelinePoint } from "./calc";
+import type { GpaResult } from "./calc";
 import { gpaPageResult } from "./gpa";
 import type { AppData } from "./types";
 
 /**
  * Everything the exported result card and print sheet show, worked out once.
- * Courses and the semester GPA come from the GPA page; the CGPA from the CGPA page's semesters.
+ * Uses the GPA page's courses only; no other page's data goes into the export.
  */
 
 export type ResultSubject = {
@@ -20,9 +20,6 @@ export type ResultSubject = {
 export type ResultSummary = {
   subjects: ResultSubject[];
   semester: GpaResult;
-  timeline: TimelinePoint[];
-  cgpa: number | null;
-  cgpaCredits: number;
   generatedAt: Date;
 };
 
@@ -37,15 +34,9 @@ export function buildResultSummary(data: AppData): ResultSummary {
     points: band?.points ?? null,
   }));
 
-  // The GPA page is kept separate from the CGPA page, so the CGPA uses its own semesters only.
-  const timeline = cgpaTimeline(data.semesters);
-
   return {
     subjects,
     semester: page.gpa,
-    timeline,
-    cgpa: timeline.at(-1)?.cgpa ?? null,
-    cgpaCredits: timeline.reduce((sum, p) => sum + p.credits, 0),
     generatedAt: new Date(),
   };
 }

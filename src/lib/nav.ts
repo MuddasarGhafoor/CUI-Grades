@@ -33,7 +33,7 @@ export const CALCULATORS: NavItem[] = [
     shortLabel: "GPA",
     name: "GPA",
     title: "GPA Calculator",
-    description: "Semester GPA from your internal marks, or from grades you already know.",
+    description: "Semester GPA from each course's grade and credit hours.",
   },
   {
     href: "/cgpa-calculator",

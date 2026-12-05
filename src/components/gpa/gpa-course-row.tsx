@@ -3,11 +3,11 @@
 import { Icon } from "@/components/ui/icons";
 import { Select } from "@/components/ui/select";
 import { bandRanges, sortScale, type GradeBand } from "@/lib/grading";
-import { GPA_MAX_CREDITS, GPA_MIN_CREDITS, removeGpaCourse, updateGpaCourse } from "@/lib/store";
+import { GPA_DEFAULT_NAME, GPA_MAX_CREDITS, GPA_MIN_CREDITS, removeGpaCourse, updateGpaCourse } from "@/lib/store";
 import type { GpaCourse } from "@/lib/types";
 
-/** Columns shared by the header and every row: name (capped) | grade | credit hours | remove. */
-export const GPA_COLUMNS = "sm:grid-cols-[minmax(0,1fr)_16rem_8rem_3rem]";
+/** Columns shared by the header and every row: # | name | grade | credit hours | remove. */
+export const GPA_COLUMNS = "sm:grid-cols-[3rem_minmax(0,1fr)_16rem_8rem_3rem]";
 const CELL = "sm:flex sm:min-h-12 sm:items-center sm:px-3";
 const DIVIDER = "sm:border-l sm:border-line";
 
@@ -24,7 +24,8 @@ export function GpaColumnsHeader() {
   const head = "py-1.5 text-[11px] font-medium text-muted";
   return (
     <div aria-hidden="true" className={`hidden border-b border-line bg-surface-2/20 sm:grid ${GPA_COLUMNS}`}>
-      <span className={`${head} pl-4 pr-3`}>Course</span>
+      <span className={`${head} text-center`}>#</span>
+      <span className={`${head} px-3 ${DIVIDER}`}>Course</span>
       {/* Three titles lined up with the dropdown's own columns (its padding, then the grid, then the arrow). */}
       <span className={`${head} px-3 ${DIVIDER}`}>
         <span className={`grid gap-3 pl-3 pr-[2.2rem] ${GRADE_GRID}`}>
@@ -41,20 +42,25 @@ export function GpaColumnsHeader() {
 
 type GpaCourseRowProps = {
   course: GpaCourse;
+  /** Position in the list, from 0. Shown as 1, 2, 3 in the # column. */
+  index: number;
   scale: GradeBand[];
 };
 
-/** One course: editable name, a grade dropdown (GPA, grade, percentage), credit hours, and remove. */
-export function GpaCourseRow({ course, scale }: GpaCourseRowProps) {
+/** One course: its number, editable name, a grade dropdown (GPA, grade, percentage), credit hours, and remove. */
+export function GpaCourseRow({ course, index, scale }: GpaCourseRowProps) {
   const ranges = bandRanges(scale);
   const bands = sortScale(scale);
   const selected = bands.find((b) => b.letter === course.grade) ?? null;
+  const number = index + 1;
+  /** Names can repeat ("Course"), so screen reader labels carry the number too. */
+  const label = `${course.name} ${number}`;
 
   const removeButton = (
     <button
       type="button"
       onClick={() => removeGpaCourse(course.id)}
-      aria-label={`Remove ${course.name}`}
+      aria-label={`Remove ${label}`}
       title="Remove course"
       className="grid size-8 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-err/10 hover:text-err"
     >
@@ -64,11 +70,15 @@ export function GpaCourseRow({ course, scale }: GpaCourseRowProps) {
 
   return (
     <div
-      className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-line px-4 py-2.5 last:border-0 sm:gap-0 sm:p-0 ${GPA_COLUMNS}`}
+      className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-line px-4 py-2.5 last:border-0 sm:gap-0 sm:p-0 ${GPA_COLUMNS}`}
     >
-      <div className={`${CELL} sm:pl-4`}>
+      <span aria-hidden="true" className="w-5 text-center text-[13px] font-medium tabular-nums text-muted sm:flex sm:min-h-12 sm:w-auto sm:items-center sm:justify-center">
+        {number}
+      </span>
+
+      <div className={`${CELL} ${DIVIDER}`}>
         <input
-          aria-label="Course name"
+          aria-label={`Course ${number} name`}
           autoComplete="off"
           value={course.name}
           onChange={(e) => {
@@ -80,7 +90,7 @@ export function GpaCourseRow({ course, scale }: GpaCourseRowProps) {
           onBlur={(e) => {
             if (e.target.value.trim()) return;
             updateGpaCourse(course.id, (c) => {
-              c.name = "Untitled Course";
+              c.name = GPA_DEFAULT_NAME;
             });
           }}
           className="field w-full font-medium"
@@ -90,9 +100,9 @@ export function GpaCourseRow({ course, scale }: GpaCourseRowProps) {
       {/* Phones only: remove sits beside the name. */}
       <div className="sm:hidden">{removeButton}</div>
 
-      <div className={`col-span-2 sm:col-span-1 ${CELL} ${DIVIDER}`}>
+      <div className={`col-span-3 sm:col-span-1 ${CELL} ${DIVIDER}`}>
         <Select
-          ariaLabel={`Grade for ${course.name}`}
+          ariaLabel={`Grade for ${label}`}
           className="w-full"
           checkSide="left"
           optionGrid={GRADE_GRID}
@@ -125,9 +135,9 @@ export function GpaCourseRow({ course, scale }: GpaCourseRowProps) {
         />
       </div>
 
-      <div className={`col-span-2 sm:col-span-1 ${CELL} ${DIVIDER}`}>
+      <div className={`col-span-3 sm:col-span-1 ${CELL} ${DIVIDER}`}>
         <Select
-          ariaLabel={`Credit hours for ${course.name}`}
+          ariaLabel={`Credit hours for ${label}`}
           className="w-full"
           value={course.credits}
           onChange={(credits) =>

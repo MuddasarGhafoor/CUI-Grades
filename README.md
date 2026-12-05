@@ -8,11 +8,11 @@ An unofficial student tool. Not affiliated with COMSATS University Islamabad.
 
 - **Internal Marks:** quizzes, assignments, midterms and finals for theory and lab, with every total already filled in. Enter or Tab jumps to the next box.
 - **Final Exam Target:** pick a grade and see the marks you need in the final.
-- **GPA Calculator:** grades come from your marks, or pick them by hand. Includes a bar chart comparing subjects.
+- **GPA Calculator:** a standalone page. Pick each course's grade and credit hours to get the semester GPA, with a bar for each course. Courses stay saved in the browser, and Reset starts over with six empty courses.
 - **CGPA Calculator:** past semesters plus this one, with the running CGPA and a trend chart.
 - **Voice Commands:** say "quiz 8 out of 10", "midterm 20", "new subject database systems", "grade b plus" and more. Choose between keep-listening and hold-to-talk.
 - **Guide:** the official grade scale, mark weights, how every number is worked out, and the full list of voice commands and shortcuts.
-- **Export:** save the result as an image (shares straight to WhatsApp on phones) or print / save as PDF.
+- **Export:** on the GPA page, save the result as an image (shares straight to WhatsApp on phones) or print / save as PDF.
 - Dark and light themes. Everything is saved in the browser, so there are no accounts and no server.
 
 ## Grading

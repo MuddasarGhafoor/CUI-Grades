@@ -50,14 +50,16 @@ export const GPA_DEFAULT_COURSES = 6;
 export const GPA_DEFAULT_CREDITS = 3;
 export const GPA_MIN_CREDITS = 1;
 export const GPA_MAX_CREDITS = 4;
+/** Every new GPA course is just "Course". The table's # column tells them apart. */
+export const GPA_DEFAULT_NAME = "Course";
 
-export function createGpaCourse(name: string, credits = GPA_DEFAULT_CREDITS): GpaCourse {
+export function createGpaCourse(name = GPA_DEFAULT_NAME, credits = GPA_DEFAULT_CREDITS): GpaCourse {
   return { id: newId(), name, credits, grade: null };
 }
 
 /** The GPA page starts with six 3-credit courses, ready to pick grades for. */
 export function defaultGpaCourses(): GpaCourse[] {
-  return Array.from({ length: GPA_DEFAULT_COURSES }, (_, i) => createGpaCourse(`Course ${i + 1}`));
+  return Array.from({ length: GPA_DEFAULT_COURSES }, () => createGpaCourse());
 }
 
 export function createSemester(label: string): Semester {
@@ -154,7 +156,7 @@ function normalize(raw: unknown): AppData {
         const credits = Number(g.credits);
         return {
           id: asString(g.id) || newId(),
-          name: asString(g.name, "Course"),
+          name: asString(g.name, GPA_DEFAULT_NAME),
           credits:
             Number.isInteger(credits) && credits >= GPA_MIN_CREDITS && credits <= GPA_MAX_CREDITS
               ? credits
@@ -284,13 +286,9 @@ export function updateCourse(id: string, mutate: (course: Course) => void) {
   });
 }
 
-/** New courses take the lowest free number: with Course 2-6 left, the next one is Course 1. */
 export function addGpaCourse() {
   updateData((d) => {
-    const taken = new Set(d.gpaCourses.map((c) => c.name.trim().toLowerCase()));
-    let n = 1;
-    while (taken.has(`course ${n}`)) n += 1;
-    d.gpaCourses.push(createGpaCourse(`Course ${n}`));
+    d.gpaCourses.push(createGpaCourse());
   });
 }
 
@@ -304,6 +302,13 @@ export function updateGpaCourse(id: string, mutate: (course: GpaCourse) => void)
 export function removeGpaCourse(id: string) {
   updateData((d) => {
     d.gpaCourses = d.gpaCourses.filter((c) => c.id !== id);
+  });
+}
+
+/** Back to the starting six 3-credit courses with no grades. Touches the GPA page only. */
+export function resetGpaCourses() {
+  updateData((d) => {
+    d.gpaCourses = defaultGpaCourses();
   });
 }
 

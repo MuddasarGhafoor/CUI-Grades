@@ -1,15 +1,17 @@
 "use client";
 
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Icon } from "@/components/ui/icons";
 import { gpaPageResult } from "@/lib/gpa";
-import { addGpaCourse, useAppData } from "@/lib/store";
+import { addGpaCourse, resetGpaCourses, useAppData } from "@/lib/store";
 import { useIsClient } from "@/lib/use-is-client";
 import { GpaColumnsHeader, GpaCourseRow } from "./gpa-course-row";
 import { GpaResult } from "./gpa-result";
 import { GPA_MAIN_WIDTH } from "./layout";
 
 /**
- * GPA page: its own courses (not linked to Internal Marks), six to start with.
+ * GPA page: standalone, with its own courses (six to start with), saved in the browser.
+ * Only the grade scale in settings is shared with the rest of the site.
  * Courses on top, the grading section underneath.
  */
 export function GpaApp() {
@@ -31,20 +33,30 @@ export function GpaApp() {
             Courses
             <span className="ml-2 text-xs font-normal text-muted">{data.gpaCourses.length}</span>
           </h2>
-          <button
-            type="button"
-            onClick={addGpaCourse}
-            aria-label="Add course"
-            title="Add course"
-            className="grid size-8 place-items-center rounded-md text-tone-blue transition-colors hover:bg-tone-blue/10"
-          >
-            <Icon name="plus" size={17} />
-          </button>
+          <div className="flex items-center gap-1">
+            {/* Two clicks: the first arms it ("Reset?"), the second within 3 seconds resets. */}
+            <ConfirmButton
+              label="Reset"
+              confirmLabel="Reset?"
+              variant="quiet-danger"
+              onConfirm={resetGpaCourses}
+            />
+            <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-line-strong" />
+            <button
+              type="button"
+              onClick={addGpaCourse}
+              aria-label="Add course"
+              title="Add course"
+              className="grid size-8 place-items-center rounded-md text-tone-blue transition-colors hover:bg-tone-blue/10"
+            >
+              <Icon name="plus" size={17} />
+            </button>
+          </div>
         </header>
 
         <GpaColumnsHeader />
-        {data.gpaCourses.map((course) => (
-          <GpaCourseRow key={course.id} course={course} scale={scale} />
+        {data.gpaCourses.map((course, index) => (
+          <GpaCourseRow key={course.id} course={course} index={index} scale={scale} />
         ))}
         {data.gpaCourses.length === 0 && (
           <p className="px-4 py-6 text-center text-[13px] text-muted">No courses. Press + to add one.</p>

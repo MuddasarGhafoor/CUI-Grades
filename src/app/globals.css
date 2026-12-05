@@ -239,7 +239,7 @@ textarea:focus-visible,
     background: #ffffff;
   }
 
-  /* On the GPA and CGPA pages, print only the result sheet. */
+  /* On the GPA page, print only the result sheet. */
   html[data-print-sheet] body > :not(#print-sheet) {
     display: none !important;
   }
