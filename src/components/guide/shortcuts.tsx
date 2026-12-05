@@ -10,7 +10,6 @@ const SHORTCUTS: Shortcut[] = [
   { keys: ["Enter", "Tab"], joiner: "or", does: "Move to the next mark box" },
   { keys: ["Shift", "Tab"], joiner: "+", does: "Go back one box" },
   { keys: ["Esc"], does: "Close a dropdown or cancel a form" },
-  { keys: ["Space"], prefix: "Hold", does: "Talk in Hold to Talk mode, when not typing" },
   { keys: ["↑", "↓"], joiner: "or", does: "Move through dropdown options" },
 ];
 
@@ -24,7 +23,7 @@ function Keycap({ children }: { children: string }) {
 
 export function Shortcuts() {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {SHORTCUTS.map((s) => (
         <li key={s.does} className="card flex flex-col gap-4 p-4">
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">

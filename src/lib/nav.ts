@@ -54,5 +54,5 @@ export const GUIDE: NavItem = {
   shortLabel: "Guide",
   name: "Guide",
   title: "Guide",
-  description: "The CUI grade scale, how marks, GPA and CGPA are worked out, and every voice command.",
+  description: "The CUI grade scale, how marks, GPA and CGPA are worked out, and keyboard shortcuts.",
 };

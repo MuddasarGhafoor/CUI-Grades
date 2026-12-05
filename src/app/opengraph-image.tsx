@@ -35,7 +35,7 @@ export default function OpengraphImage() {
             Internal Marks, GPA and CGPA for CUI Students
           </div>
           <div style={{ fontSize: 32, color: "#8d9ab0", marginTop: 28 }}>
-            Pre-filled totals · Enter to move on · Voice commands · Official CUI scale
+            Pre-filled totals · Enter to move on · Image and PDF export · Official CUI scale
           </div>
         </div>
       </div>

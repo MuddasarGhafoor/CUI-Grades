@@ -2,7 +2,6 @@ import { GpaCgpaGuide } from "@/components/guide/gpa-cgpa-guide";
 import { GradeScaleTable } from "@/components/guide/grade-scale-table";
 import { GuideSection } from "@/components/guide/guide-section";
 import { Shortcuts } from "@/components/guide/shortcuts";
-import { VoiceGuide } from "@/components/guide/voice-guide";
 import { WeightsTable } from "@/components/guide/weights-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionCard } from "@/components/ui/section-card";
@@ -12,7 +11,7 @@ export const metadata = pageMetadata({
   path: "/guide",
   title: "Guide",
   description:
-    "The official CUI grade scale, how quizzes, assignments, midterms and finals are weighted, how GPA and CGPA are worked out, keyboard shortcuts and every voice command.",
+    "The official CUI grade scale, how quizzes, assignments, midterms and finals are weighted, how GPA and CGPA are worked out, and keyboard shortcuts.",
 });
 
 export default function GuidePage() {
@@ -22,7 +21,7 @@ export default function GuidePage() {
         tone="amber"
         compact
         title="Guide"
-        description="The official grade scale CUI-Grades uses, how marks, GPA and CGPA are worked out, and everything you can press or say."
+        description="The official grade scale CUI-Grades uses, how marks, GPA and CGPA are worked out, and the keyboard shortcuts."
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -58,14 +57,6 @@ export default function GuidePage() {
         description="Enter your marks quickly without reaching for the mouse."
       >
         <Shortcuts />
-      </GuideSection>
-
-      <GuideSection
-        id="voice"
-        title="Voice Commands"
-        description="Fill in marks, add subjects and move between pages without touching the keyboard."
-      >
-        <VoiceGuide />
       </GuideSection>
     </>
   );

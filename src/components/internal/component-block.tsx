@@ -21,6 +21,7 @@ const ROW = `grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 
 const CELL = "sm:row-start-1 sm:flex sm:min-h-12 sm:items-center";
 const DIVIDER = "sm:border-l sm:border-line";
 const EDIT = `sm:col-start-1 sm:justify-center ${CELL}`;
+const EDIT_BUTTON = "grid size-8 place-items-center rounded-md text-muted transition-colors";
 const NAME = `text-[13px] font-medium sm:col-start-2 sm:px-3 ${CELL} ${DIVIDER}`;
 const BOXES = `col-span-4 flex flex-wrap items-center gap-1.5 sm:col-span-1 sm:col-start-3 sm:px-3 sm:py-2 ${CELL} ${DIVIDER}`;
 const SCORE = `whitespace-nowrap text-right text-[13px] font-semibold tabular-nums sm:col-start-4 sm:justify-end sm:px-3 ${CELL} ${DIVIDER}`;
@@ -31,7 +32,7 @@ export function ComponentColumnsHeader() {
   const head = "py-1.5 text-[11px] font-medium text-muted";
   return (
     <div aria-hidden="true" className={`hidden border-b border-line bg-surface-2/20 sm:grid ${COLUMNS}`}>
-      <span className={head} />
+      <span className={`${head} text-center`}>Edit</span>
       <span className={`${head} px-3 ${DIVIDER}`}>Assessment</span>
       <span className={`${head} px-3 ${DIVIDER}`}>Marks</span>
       <span className={`${head} px-3 text-right ${DIVIDER}`}>Score</span>
@@ -73,7 +74,7 @@ export function ComponentBlock({ course, def, result }: ComponentBlockProps) {
           onClick={() => setEditingTotals(true)}
           aria-label={`Change total marks for ${rowLabel(def)}`}
           title="Change total marks"
-          className="grid size-8 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+          className={`${EDIT_BUTTON} hover:bg-surface-2 hover:text-fg`}
         >
           <Icon name="pencil" size={15} />
         </button>
@@ -111,7 +112,12 @@ export function LabQuizPlaceholder() {
   const { label, count, total } = LAB_QUIZ_PLACEHOLDER;
   return (
     <div className={`${ROW} text-muted`} aria-disabled="true" title="Lab has no quizzes">
-      <span className={EDIT} aria-hidden="true" />
+      {/* Same pencil as the other rows so the column lines up, but there is nothing to change. */}
+      <div className={EDIT}>
+        <button type="button" disabled aria-label="Lab has no quizzes to change" className={`${EDIT_BUTTON} cursor-not-allowed opacity-50`}>
+          <Icon name="pencil" size={15} />
+        </button>
+      </div>
       <p className={`${NAME} text-muted`}>{label}</p>
       <p className={`${SCORE} text-muted`}>-</p>
       <span className={WEIGHT}>0%</span>

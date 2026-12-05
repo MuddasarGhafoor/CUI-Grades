@@ -18,7 +18,7 @@ export const SITE_URL = resolveSiteUrl();
 export const SITE_NAME = "CUI-Grades";
 
 export const SITE_DESCRIPTION =
-  "Calculate CUI internal marks, semester GPA and CGPA with pre-filled totals, keyboard-friendly inputs and voice commands. Uses the official COMSATS grading scale.";
+  "Calculate CUI internal marks, semester GPA and CGPA with pre-filled totals and keyboard-friendly inputs. Uses the official COMSATS grading scale.";
 
 /**
  * Full metadata for one page. Next.js replaces (does not merge) openGraph and twitter

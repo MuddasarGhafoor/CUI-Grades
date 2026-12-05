@@ -1,6 +1,6 @@
 # CUI-Grades
 
-Calculate CUI internal marks, semester GPA and CGPA with pre-filled totals, keyboard-friendly inputs and voice commands.
+Calculate CUI internal marks, semester GPA and CGPA with pre-filled totals and keyboard-friendly inputs.
 
 An unofficial student tool. Not affiliated with COMSATS University Islamabad.
 
@@ -13,8 +13,7 @@ An unofficial student tool. Not affiliated with COMSATS University Islamabad.
   - *Quick:* a small table with your credit hours and CGPA so far, plus this semester's credit hours and GPA. Shows details, a comparison of the three figures with a short remark, and the new CGPA.
   - *Semester-wise:* every semester's credit hours plus either the CGPA after it (as the portal lists it, the default) or its GPA. The other one is worked out, so you can find each semester's GPA from the portal's CGPA list. Shows a trend chart, details, a semester breakdown with the change, and the CGPA.
   - Both show the working with your own numbers.
-- **Voice Commands:** say "quiz 8 out of 10", "midterm 20", "new subject database systems" and more, on the Internal Marks page. Choose between keep-listening and hold-to-talk.
-- **Guide:** the official grade scale, mark weights, how GPA and CGPA are worked out (with examples), and the full list of voice commands and shortcuts.
+- **Guide:** the official grade scale, mark weights, how GPA and CGPA are worked out (with examples), and the keyboard shortcuts.
 - **Export:** on the GPA and CGPA pages, save the result as an image (shares straight to WhatsApp on phones) or print / save as PDF. The image is a compact summary. The printed sheet adds each course's grade bar (GPA), or the details, comparison bars, trend chart and notes such as left-out semesters (CGPA).
 - Dark and light themes. Everything is saved in the browser, so there are no accounts and no server.
 
@@ -36,7 +35,8 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · pnpm. No 
 ```
 src/
   app/            pages, metadata, sitemap, robots, icons
-  components/     UI by area: internal, gpa, cgpa, guide, voice, export, layout, ui
+  components/     UI by area: internal, gpa, cgpa, guide, export, layout, ui
+                  (voice holds the voice commands, set aside for now and not shown)
   lib/            grading scale, calculations, store, quick entry, voice parser
 ```
 
@@ -47,7 +47,7 @@ pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:3000. Voice input works in Chrome, Edge and Safari, on `localhost` or `https` only.
+Then open http://localhost:3000.
 
 Checks:
 

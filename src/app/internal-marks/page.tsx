@@ -1,5 +1,5 @@
 import { InternalMarksApp } from "@/components/internal/internal-marks-app";
-import { CalculatorHeader } from "@/components/voice/calculator-header";
+import { PageHeader } from "@/components/ui/page-header";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -12,7 +12,7 @@ export const metadata = pageMetadata({
 export default function InternalMarksPage() {
   return (
     <>
-      <CalculatorHeader tone="teal" title="Internal Marks" />
+      <PageHeader tone="teal" title="Internal Marks" />
       <InternalMarksApp />
     </>
   );
