@@ -38,7 +38,6 @@ export function GpaApp() {
             {/* Two clicks: the first arms it ("Reset?"), the second within 3 seconds resets. */}
             <ConfirmButton
               label="Reset"
-              confirmLabel="Reset?"
               variant="quiet-danger"
               onConfirm={resetGpaCourses}
             />

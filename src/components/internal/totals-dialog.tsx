@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { buttonClass } from "@/components/ui/button";
-import { Segmented, type SegmentedOption } from "@/components/ui/segmented";
-import { rowLabel, rowSingular, type ComponentDef } from "@/lib/assessments";
+import { componentWeight, rowLabel, rowSingular, type ComponentDef } from "@/lib/assessments";
 import { parseNumber } from "@/lib/calc";
 import { titleCase } from "@/lib/format";
 import { updateCourse } from "@/lib/store";
@@ -21,36 +20,20 @@ const isValidTotal = (text: string) => {
 };
 
 /**
- * Centred pop-up to change what an assessment is marked out of.
- * Lists (quizzes, assignments) also choose how many boxes there are, from 1 up to 4, and can set
- * every total at once or one by one. The weight (e.g. quizzes 15%) never changes.
+ * Centred pop-up to change what an assessment is marked out of. Lists (quizzes, assignments)
+ * can set every total at once or one by one; how many there are is the − and + on the row.
+ * The weight never changes here.
  */
 export function TotalsDialog({ course, def, onClose }: TotalsDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const value = course.marks[def.key];
   const entries = Array.isArray(value) ? value : [value];
   const isList = def.kind === "list";
-  const [count, setCount] = useState(entries.length);
-  // Totals for every box ever shown in this pop-up, so lowering then raising the count keeps them.
   const [drafts, setDrafts] = useState(() => entries.map((m) => m.total));
   const [all, setAll] = useState("");
   const singular = titleCase(rowSingular(def));
-  const shown = drafts.slice(0, count);
-  const valid = shown.every(isValidTotal);
-
-  const countOptions: SegmentedOption<string>[] = isList
-    ? Array.from({ length: def.defaultCount }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))
-    : [];
-  // Boxes past the new count that already hold a mark: saving removes those marks.
-  const losing = entries.flatMap((m, i) => (i >= count && m.obtained.trim() !== "" ? [`${singular} ${i + 1}`] : []));
-
-  function changeCount(next: number) {
-    setCount(next);
-    if (next > drafts.length) {
-      const fill = isValidTotal(all) ? all : String(def.defaultTotal);
-      setDrafts([...drafts, ...Array.from({ length: next - drafts.length }, () => fill)]);
-    }
-  }
+  const valid = drafts.every(isValidTotal);
+  const weight = componentWeight(def, course.marks);
 
   // Latest onClose without re-running the open effect on every parent render.
   const onCloseRef = useRef(onClose);
@@ -73,9 +56,9 @@ export function TotalsDialog({ course, def, onClose }: TotalsDialogProps) {
     updateCourse(course.id, (c) => {
       const current = c.marks[def.key];
       if (Array.isArray(current)) {
-        // Keep the marks of the boxes that stay; new boxes start empty.
-        const next = shown.map((total, i) => ({ obtained: current[i]?.obtained ?? "", total }));
-        current.splice(0, current.length, ...next);
+        current.forEach((mark, i) => {
+          mark.total = drafts[i] ?? mark.total;
+        });
       } else {
         current.total = drafts[0] ?? current.total;
       }
@@ -104,26 +87,12 @@ export function TotalsDialog({ course, def, onClose }: TotalsDialogProps) {
           </h2>
           <p className="mt-0.5 text-xs text-muted">
             {isList
-              ? `Weight stays ${def.weight}%. Choose how many there are and what each is out of.`
-              : `Weight stays ${def.weight}%. Only the marks it's out of change.`}
+              ? `Weight stays ${weight}%. Only the marks each is out of change.`
+              : `Weight stays ${weight}%. Only the marks it's out of change.`}
           </p>
         </header>
 
         <div className="space-y-3 px-4 py-4">
-          {isList && (
-            <div className="flex items-center justify-between gap-2">
-              <span id={`${def.key}-count`} className="text-[13px] font-medium">
-                How Many {rowLabel(def)}
-              </span>
-              <Segmented
-                value={String(count)}
-                options={countOptions}
-                onChange={(v) => changeCount(Number(v))}
-                ariaLabelledBy={`${def.key}-count`}
-              />
-            </div>
-          )}
-
           {isList && (
             <div className="flex items-center gap-2 rounded-lg bg-surface-2/50 px-3 py-2">
               <label htmlFor={`${def.key}-all`} className="flex-1 text-[13px] font-medium">
@@ -146,7 +115,7 @@ export function TotalsDialog({ course, def, onClose }: TotalsDialogProps) {
           )}
 
           <div className={isList ? "grid grid-cols-2 gap-2" : ""}>
-            {shown.map((draft, i) => {
+            {drafts.map((draft, i) => {
               const id = `${def.key}-total-${i}`;
               const bad = !isValidTotal(draft);
               return (
@@ -174,12 +143,6 @@ export function TotalsDialog({ course, def, onClose }: TotalsDialogProps) {
           </div>
 
           {!valid && <p className="text-xs text-err">Each total must be a number above 0.</p>}
-          {losing.length > 0 && (
-            <p className="text-xs text-tone-amber">
-              Saving removes the {losing.length === 1 ? "mark" : "marks"} in{" "}
-              {losing.length > 1 ? `${losing.slice(0, -1).join(", ")} and ${losing.at(-1)}` : losing[0]}.
-            </p>
-          )}
         </div>
 
         <footer className="flex justify-end gap-2 border-t border-line px-4 py-3">

@@ -1,12 +1,16 @@
 import {
   INTERNAL_OUT_OF,
   LAB_COMPONENTS,
+  MAX_BOXES,
+  SESSIONAL_WEIGHT,
   THEORY_COMPONENTS,
+  defaultWeight,
   type ComponentDef,
 } from "@/lib/assessments";
 
 function prefilled(def: ComponentDef): string {
-  return def.kind === "list" ? `${def.defaultCount} × ${def.defaultTotal}` : `${def.defaultTotal}`;
+  if (def.kind === "single") return `${def.defaultTotal}`;
+  return def.defaultCount === 0 ? "None at first" : `${def.defaultCount} × ${def.defaultTotal}`;
 }
 
 /** One part (theory or lab) in its own bordered block, so the two never run together. */
@@ -39,7 +43,7 @@ function Group({ title, defs }: { title: string; defs: ComponentDef[] }) {
             <tr key={def.key} className="border-t border-line">
               <td className="px-3 py-1.5">{def.label}</td>
               <td className="px-3 py-1.5 text-muted">{prefilled(def)}</td>
-              <td className="px-3 py-1.5 text-right font-medium">{def.weight}%</td>
+              <td className="px-3 py-1.5 text-right font-medium">{defaultWeight(def)}%</td>
             </tr>
           ))}
         </tbody>
@@ -61,6 +65,11 @@ export function WeightsTable() {
     <div className="space-y-4">
       <Group title="Theory" defs={THEORY_COMPONENTS} />
       <Group title="Lab" defs={LAB_COMPONENTS} />
+      <p className="text-xs text-muted">
+        Quizzes and assignments share {SESSIONAL_WEIGHT}% in each part: 15 and 10 when both have boxes, and the
+        full {SESSIONAL_WEIGHT} to one when the other has none. Lab quizzes start at none, so lab assignments count{" "}
+        {SESSIONAL_WEIGHT}%. Change how many with − and + on each row, from 0 to {MAX_BOXES}.
+      </p>
     </div>
   );
 }

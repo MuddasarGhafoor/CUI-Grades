@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { SavedProgress } from "@/components/home/saved-progress";
 import { Icon } from "@/components/ui/icons";
 import { CALCULATORS, type NavItem } from "@/lib/nav";
 import { TONE_CLASS, TONE_VAR } from "@/lib/tones";
@@ -45,7 +44,6 @@ export default function Home() {
           <p className="mt-[2vh] max-w-xl text-base text-muted sm:text-lg">
             Calculators for <span className="text-tone-amber">COMSATS Students</span>, on the official CUI grading scale.
           </p>
-          <SavedProgress />
         </div>
 
         <nav aria-label="Calculators" className="flex flex-col gap-3">

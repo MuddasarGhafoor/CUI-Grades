@@ -127,16 +127,19 @@ function PartPlan({ part, row }: { part: TargetPart; row: TargetRow | null }) {
         {isLab ? "Lab" : "Theory"}
       </h4>
       <div className="divide-y divide-line">
-        {part.components.map(({ def, entries }) => (
-          <div key={def.key} className={PLAN_ROW}>
-            <span className={PLAN_NAME}>{rowLabel(def)}</span>
-            <span className={PLAN_CHIPS}>
-              {entries.map((entry, i) => (
-                <Chip key={i} entry={entry} row={row} />
-              ))}
-            </span>
-          </div>
-        ))}
+        {/* A list with no boxes (lab quizzes start at 0) has nothing to plan. */}
+        {part.components
+          .filter(({ entries }) => entries.length > 0)
+          .map(({ def, entries }) => (
+            <div key={def.key} className={PLAN_ROW}>
+              <span className={PLAN_NAME}>{rowLabel(def)}</span>
+              <span className={PLAN_CHIPS}>
+                {entries.map((entry, i) => (
+                  <Chip key={i} entry={entry} row={row} />
+                ))}
+              </span>
+            </div>
+          ))}
       </div>
     </div>
   );

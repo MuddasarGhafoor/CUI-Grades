@@ -1,4 +1,4 @@
-import { COMPONENTS_BY_PART, type ComponentDef, type Part } from "./assessments";
+import { COMPONENTS_BY_PART, componentWeight, type ComponentDef, type Part } from "./assessments";
 import { parseNumber, readMark } from "./calc";
 import { gradeForPercent, sortScale, type Grade, type GradeBand } from "./grading";
 import type { Course } from "./types";
@@ -26,6 +26,8 @@ export type TargetEntry = {
 
 export type TargetComponent = {
   def: ComponentDef;
+  /** What it counts for in this subject (see componentWeight). */
+  weight: number;
   entries: TargetEntry[];
   /** Sum of valid marks, and sum of every box's total (filled or empty). */
   obtained: number;
@@ -87,6 +89,7 @@ export function finalTargets(course: Course, scale: GradeBand[]): TargetResult |
     part,
     credits,
     components: COMPONENTS_BY_PART[part].map((def) => {
+      const weight = componentWeight(def, course.marks);
       const value = course.marks[def.key];
       const marks = Array.isArray(value) ? value : [value];
       let obtained = 0;
@@ -113,10 +116,10 @@ export function finalTargets(course: Course, scale: GradeBand[]): TargetResult |
       });
 
       if (allTotals > 0) {
-        known += (credits * def.weight * obtained) / allTotals;
-        open += (credits * def.weight * emptySum) / allTotals;
+        known += (credits * weight * obtained) / allTotals;
+        open += (credits * weight * emptySum) / allTotals;
       }
-      return { def, entries, obtained, allTotals };
+      return { def, weight, entries, obtained, allTotals };
     }),
   }));
 
@@ -165,7 +168,7 @@ export function projectedPercent(target: TargetResult, row: TargetRow | null): n
       const added = component.entries
         .filter((entry) => entry.state === "todo")
         .reduce((total, entry) => total + neededMarks(row, entry.total), 0);
-      sum += (part.credits * component.def.weight * (component.obtained + added)) / component.allTotals;
+      sum += (part.credits * component.weight * (component.obtained + added)) / component.allTotals;
     }
   }
   return sum / target.totalCredits;

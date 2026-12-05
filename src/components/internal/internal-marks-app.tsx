@@ -37,7 +37,7 @@ export function InternalMarksApp() {
   const letters = Object.fromEntries(
     courses.map((c) => {
       const r = courseResult(c, scale);
-      return [c.id, r.complete ? r.gradeFromMarks?.letter : undefined];
+      return [c.id, r.complete ? r.grade?.letter : undefined];
     }),
   );
 

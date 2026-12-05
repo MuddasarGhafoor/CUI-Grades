@@ -57,7 +57,6 @@ export function SubjectHeader({ course, focusName = false }: SubjectHeaderProps)
         <div className="flex gap-2">
           <ConfirmButton
             label="Clear Marks"
-            confirmLabel="Clear?"
             variant="outline"
             onConfirm={() =>
               updateCourse(course.id, (c) => {
@@ -67,7 +66,6 @@ export function SubjectHeader({ course, focusName = false }: SubjectHeaderProps)
           />
           <ConfirmButton
             label="Delete Subject"
-            confirmLabel="Delete?"
             variant="danger"
             onConfirm={() => removeCourse(course.id)}
           />

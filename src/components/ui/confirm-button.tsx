@@ -5,7 +5,8 @@ import { buttonClass } from "./button";
 
 type ConfirmButtonProps = {
   label: string;
-  confirmLabel: string;
+  /** Text after the first click. Defaults to the label with a question mark: "Clear Marks?". */
+  confirmLabel?: string;
   onConfirm: () => void;
   /**
    * ghost: plain text (default). outline: neutral bordered. danger: red bordered.
@@ -30,8 +31,8 @@ const QUIET = new Set(["quiet", "quiet-danger"]);
 const ARMED = `${buttonClass("danger")} border border-err/60 bg-err/10`;
 const ARMED_QUIET = `${QUIET_BASE} bg-err/10 text-err`;
 
-/** First click arms the button, second click within 3 seconds confirms. No popup needed. */
-export function ConfirmButton({ label, confirmLabel, onConfirm, variant = "ghost" }: ConfirmButtonProps) {
+/** First click arms the button (it asks "Clear Marks?"), a second click within 3 seconds confirms. */
+export function ConfirmButton({ label, confirmLabel = `${label}?`, onConfirm, variant = "ghost" }: ConfirmButtonProps) {
   const [armed, setArmed] = useState(false);
 
   useEffect(() => {

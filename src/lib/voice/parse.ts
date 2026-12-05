@@ -101,7 +101,7 @@ function numberTokens(text: string): NumberToken[] {
 }
 
 const isListKey = (key: ComponentKey): key is ListKey =>
-  key === "quizzes" || key === "assignments" || key === "labAssignments";
+  key === "quizzes" || key === "assignments" || key === "labQuizzes" || key === "labAssignments";
 
 const PAGES = [
   { href: "/cgpa-calculator", label: "CGPA Calculator", match: /^cgpa\b/ },
@@ -151,10 +151,8 @@ export function parseVoiceCommand(raw: string): ParseResult {
   const lab = /\blab\b/.test(n);
   let key: ComponentKey | null = null;
   if (/assign/.test(n)) key = lab ? "labAssignments" : "assignments";
-  else if (/quiz/.test(n)) {
-    if (lab) return fail('Quizzes are theory only. Say "lab assignment" instead.');
-    key = "quizzes";
-  } else if (/\bmid|sessional/.test(n)) key = lab ? "labMid" : "mid";
+  else if (/quiz/.test(n)) key = lab ? "labQuizzes" : "quizzes";
+  else if (/\bmid|sessional/.test(n)) key = lab ? "labMid" : "mid";
   else if (/\bfinal|end ?term|terminal/.test(n)) key = lab ? "labFinal" : "final";
 
   const tokens = numberTokens(n);
@@ -175,7 +173,7 @@ export function parseVoiceCommand(raw: string): ParseResult {
   const indexed = n.match(/(\d+)\s+(?:is|=|got|equals|was)\s+(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?/);
   if (indexed) {
     const index = Number(indexed[1]);
-    if (!Number.isInteger(index) || index < 1 || index > MAX_ENTRIES) return fail(`There's no ${key === "quizzes" ? "quiz" : "assignment"} ${index}.`);
+    if (!Number.isInteger(index) || index < 1 || index > MAX_ENTRIES) return fail(`There's no ${/quiz/i.test(key) ? "quiz" : "assignment"} ${index}.`);
     return ok({ type: "mark", key, index, obtained: Number(indexed[2]), total: indexed[3] ? Number(indexed[3]) : null });
   }
 

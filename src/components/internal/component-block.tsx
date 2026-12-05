@@ -7,12 +7,13 @@ import type { ComponentResult } from "@/lib/calc";
 import { formatMarks, titleCase } from "@/lib/format";
 import { updateCourse } from "@/lib/store";
 import type { Course } from "@/lib/types";
+import { BoxStepper } from "./box-stepper";
 import { MarkField, markProblem } from "./mark-field";
 import { TotalsDialog } from "./totals-dialog";
 
 /**
  * Row grid, five columns on wider screens (no title row; each row reads on its own):
- *   pencil | name | mark boxes | score | weight
+ *   pencil | name | mark boxes (then − and + for quizzes and assignments) | score | weight
  * Cells carry their own padding so the dividers run the full row height.
  * Phones: pencil, name, score and weight on the first line, boxes underneath.
  */
@@ -33,8 +34,8 @@ type ComponentBlockProps = {
 };
 
 /**
- * One assessment on one row: a pencil to change the totals (and, for lists, how many boxes),
- * the name, mark boxes (each 0 up to its own total), the score earned and the weight it counts for.
+ * One assessment on one row: a pencil to change the totals, the name, mark boxes (each 0 up to
+ * its own total) with − and + for how many there are, the score earned and the weight it counts for.
  */
 export function ComponentBlock({ course, def, result }: ComponentBlockProps) {
   const [editingTotals, setEditingTotals] = useState(false);
@@ -42,6 +43,8 @@ export function ComponentBlock({ course, def, result }: ComponentBlockProps) {
   const entries = Array.isArray(value) ? value : [value];
   const firstError = entries.map(markProblem).find(Boolean);
   const singular = titleCase(rowSingular(def));
+  const label = rowLabel(def);
+  const empty = entries.length === 0;
 
   function setObtained(index: number, text: string) {
     updateCourse(course.id, (c) => {
@@ -56,23 +59,25 @@ export function ComponentBlock({ course, def, result }: ComponentBlockProps) {
       <div className={EDIT}>
         <button
           type="button"
+          disabled={empty}
           onClick={() => setEditingTotals(true)}
-          aria-label={def.kind === "list" ? `Change how many ${rowLabel(def)} and their totals` : `Change total marks for ${rowLabel(def)}`}
-          title={def.kind === "list" ? "Change how many and their totals" : "Change total marks"}
-          className="grid size-8 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+          aria-label={empty ? `No ${label.toLowerCase()} to change` : `Change total marks for ${label}`}
+          title={empty ? `No ${label.toLowerCase()} yet: add one with +` : "Change total marks"}
+          className="grid size-8 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-fg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-muted"
         >
           <Icon name="pencil" size={15} />
         </button>
       </div>
 
-      <p className={NAME}>{rowLabel(def)}</p>
+      <p className={NAME}>{label}</p>
 
       {/* Grading percentage earned so far. The weight it counts towards is in the last column. */}
       <p className={`${SCORE} ${result.marks === null ? "text-muted" : "text-fg"}`}>
         {result.marks === null ? "-" : `${formatMarks(result.marks)}%`}
       </p>
 
-      <span className={WEIGHT}>{def.weight}%</span>
+      {/* Quizzes and assignments share 25%, so this changes when one of them has no boxes. */}
+      <span className={WEIGHT}>{result.weight}%</span>
 
       <div className={BOXES}>
         {entries.map((mark, i) => (
@@ -84,7 +89,9 @@ export function ComponentBlock({ course, def, result }: ComponentBlockProps) {
             onChange={(text) => setObtained(i, text)}
           />
         ))}
+        {empty && <span className="text-xs text-muted">No {label.toLowerCase()}</span>}
         {firstError && <span className="text-xs text-err">{firstError}</span>}
+        {def.kind === "list" && <BoxStepper course={course} def={def} />}
       </div>
 
       {editingTotals && <TotalsDialog course={course} def={def} onClose={() => setEditingTotals(false)} />}

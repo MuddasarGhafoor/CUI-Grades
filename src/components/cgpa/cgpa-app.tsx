@@ -48,7 +48,6 @@ export function CgpaApp() {
             <ConfirmButton
               key={cgpa.mode}
               label="Reset"
-              confirmLabel="Reset?"
               variant="quiet-danger"
               onConfirm={() => resetCgpa(cgpa.mode)}
             />

@@ -39,6 +39,7 @@ const PATHS = {
   chevronUpDown: <path d="m8 9 4-4 4 4M8 15l4 4 4-4" />,
   check: <path d="M5 12.5 10 17l9-10" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
   pencil: (
     <>
       <path d="M4 20h4L19 9l-4-4L4 16v4z" />

@@ -8,27 +8,27 @@ const COLORS = ["#14b8a6", "#3b82f6", "#a78bfa", "#f59e0b"];
 const ROW = "grid grid-cols-[6.5rem_3.5rem_minmax(0,1fr)] items-center gap-2 text-xs";
 
 /**
- * Each assessment on its own line: name, marks, then its bar after them.
- * Lab assignments use the same colour as theory assignments, and so on down.
+ * Each assessment on its own line: name, marks out of its weight, then its bar.
+ * Theory and lab list them in the same order, so lab quizzes match theory quizzes in colour.
+ * A list with no boxes (lab quizzes start at 0) counts for nothing, so it is left out.
  */
 export function ComponentBars({ part }: { part: PartResult }) {
-  const isLab = part.part === "lab";
-
   return (
     <ul className="space-y-1.5">
       {part.components.map((c, i) => {
-        const color = COLORS[(isLab ? i + 1 : i) % COLORS.length];
-        const width = c.marks === null ? 0 : (c.marks / c.def.weight) * 100;
+        if (c.boxes === 0) return null;
+        const color = COLORS[i % COLORS.length];
+        const width = c.marks === null || c.weight === 0 ? 0 : (c.marks / c.weight) * 100;
         return (
           <li key={c.def.key} className={ROW}>
             <span className="truncate text-muted">{rowLabel(c.def)}</span>
             <span className="text-right tabular-nums">
               {c.marks === null ? <span className="text-muted">-</span> : formatMarks(c.marks)}
-              <span className="text-muted">/{c.def.weight}</span>
+              <span className="text-muted">/{c.weight}</span>
             </span>
             <span
               role="img"
-              aria-label={`${rowLabel(c.def)}: ${c.marks === null ? "not entered" : `${formatMarks(c.marks)} of ${c.def.weight}`}`}
+              aria-label={`${rowLabel(c.def)}: ${c.marks === null ? "not entered" : `${formatMarks(c.marks)} of ${c.weight}`}`}
               className="h-1.5 overflow-hidden rounded-full bg-surface-2"
             >
               <span className="block h-full rounded-full transition-[width] duration-300" style={{ width: `${width}%`, background: color }} />

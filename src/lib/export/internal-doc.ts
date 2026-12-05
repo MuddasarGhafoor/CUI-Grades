@@ -1,16 +1,17 @@
 import { rowLabel } from "../assessments";
 import { courseResult, creditShare, type PartResult } from "../calc";
 import { formatMarks } from "../format";
+import { gradeTone } from "../tones";
 import type { AppData, Mark } from "../types";
-import type { ExportDoc, ExportRow, ExportStat, ExportTone } from "./doc";
+import type { ExportDoc, ExportRow } from "./doc";
 
 /** "8/10", or "-/10" for a box not filled in yet. */
 const markText = (mark: Mark) => `${mark.obtained.trim() || "-"}/${mark.total}`;
 
 /**
- * The Internal Marks page's export, for the subject on screen: theory and lab marks out of 100
- * (and their share of the course when there are both), then every assessment with its marks,
- * score and weight. Uses the Internal Marks page's data only.
+ * The Internal Marks page's export, for the subject on screen: the course's marks, the GPA they
+ * give and the credit hours, then every assessment with its marks, score and weight, and each
+ * part's total. Uses the Internal Marks page's data only.
  */
 export function buildInternalExport(data: AppData): ExportDoc {
   const course = data.courses.find((c) => c.id === data.activeCourseId) ?? data.courses[0];
@@ -20,30 +21,36 @@ export function buildInternalExport(data: AppData): ExportDoc {
   const share = (part: PartResult) => creditShare(part.credits, result?.credits ?? 0);
   const shareMarks = (part: PartResult) => formatMarks((part.marks * share(part)) / 100);
 
-  const partStat = (label: "Theory" | "Lab", part: PartResult | null, tone: ExportTone): ExportStat => {
-    if (!part) return { label, value: "-", note: `No ${label.toLowerCase()} part`, tone };
-    const value = part.possible > 0 ? formatMarks(part.marks) : "-";
-    const note = both && part.possible > 0 ? `Out of 100 · ${shareMarks(part)} of ${share(part)}` : "Out of 100";
-    return { label, value, note, tone };
-  };
-
   const theory = result?.theory ?? null;
   const lab = result?.lab ?? null;
+  const grade = result?.grade ?? null;
+  // The same three figures as the page's cards: the course's marks, the GPA they give, and credits.
   const stats: ExportDoc["stats"] = [
-    partStat("Theory", theory, "blue"),
-    partStat("Lab", lab, "violet"),
+    {
+      label: "Marks",
+      value: result?.started ? formatMarks(result.marks) : "-",
+      note: grade ? `Out of 100 · rounds to ${grade.roundedPercent}%` : "Out of 100",
+      tone: "teal",
+    },
+    {
+      label: "GPA",
+      value: grade ? grade.points.toFixed(2) : "-",
+      note: grade ? `Grade ${grade.letter} · out of 4.00` : "Out of 4.00",
+      tone: grade ? (gradeTone(grade.letter) ?? "rose") : "blue",
+    },
     {
       label: "Credit Hours",
       value: course ? `${course.theoryCredits}+${course.labCredits}` : "-",
-      // Each part's share of the course is in its own card's note, so this stays short.
       note: both ? "Theory + Lab" : theory ? "Theory only" : "Lab only",
-      tone: "teal",
+      tone: "violet",
     },
   ];
 
   const rows: ExportRow[] = parts.flatMap((part) => {
     const name = part.part === "theory" ? "Theory" : "Lab";
-    const lines: ExportRow[] = part.components.map((c, i) => {
+    // A list with no boxes (lab quizzes start at 0) counts for nothing, so it is left out.
+    const shown = part.components.filter((c) => c.boxes > 0);
+    const lines: ExportRow[] = shown.map((c, i) => {
       const value = course?.marks[c.def.key];
       const marks = Array.isArray(value) ? value : value ? [value] : [];
       return {
@@ -52,7 +59,7 @@ export function buildInternalExport(data: AppData): ExportDoc {
           { text: rowLabel(c.def) },
           { text: marks.map(markText).join(", "), muted: true },
           c.marks === null ? { text: "-", muted: true } : { text: `${formatMarks(c.marks)}%`, strong: true },
-          { text: `${c.def.weight}%`, muted: true },
+          { text: `${c.weight}%`, muted: true },
         ],
       };
     });
@@ -94,7 +101,7 @@ export function buildInternalExport(data: AppData): ExportDoc {
     rows,
     emptyText: "No marks yet.",
     tableNotes,
-    ready: parts.some((p) => p.possible > 0),
+    ready: result?.started ?? false,
     generatedAt: new Date(),
   };
 }

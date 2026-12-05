@@ -1,10 +1,11 @@
 import {
   LAB_COMPONENTS,
   THEORY_COMPONENTS,
+  componentWeight,
   type ComponentDef,
   type Part,
 } from "./assessments";
-import { gradeForPercent, type GradeBand } from "./grading";
+import { gradeForPercent, type Grade, type GradeBand } from "./grading";
 import type { Course, Mark } from "./types";
 
 /* ---------- reading inputs ---------- */
@@ -38,13 +39,17 @@ export function markState(mark: Mark): MarkState {
 
 export type ComponentResult = {
   def: ComponentDef;
+  /** What it counts for in this subject (quizzes and assignments share 25, see componentWeight). */
+  weight: number;
+  /** Boxes it has: 0 to 6 for quizzes and assignments, 1 for a midterm or final. */
+  boxes: number;
   /** Raw marks added up across entries, e.g. 31 out of 40 for four quizzes. */
   obtained: number;
   total: number;
   /** How many entries have a valid mark. */
   entered: number;
   fraction: number | null;
-  /** Weighted marks, out of def.weight. */
+  /** Weighted marks, out of weight. */
   marks: number | null;
 };
 
@@ -52,7 +57,7 @@ export type ComponentResult = {
  * List components add raw marks before dividing (31/40), matching the prototype.
  * With equal totals this is the same as averaging percentages.
  */
-export function componentResult(def: ComponentDef, value: Mark | Mark[]): ComponentResult {
+export function componentResult(def: ComponentDef, value: Mark | Mark[], weight: number): ComponentResult {
   const entries = Array.isArray(value) ? value : [value];
   let obtained = 0;
   let total = 0;
@@ -67,11 +72,13 @@ export function componentResult(def: ComponentDef, value: Mark | Mark[]): Compon
   const fraction = total > 0 ? obtained / total : null;
   return {
     def,
+    weight,
+    boxes: entries.length,
     obtained,
     total,
     entered,
     fraction,
-    marks: fraction === null ? null : fraction * def.weight,
+    marks: fraction === null ? null : fraction * weight,
   };
 }
 
@@ -93,7 +100,9 @@ export type PartResult = {
 };
 
 function partResult(part: Part, defs: ComponentDef[], course: Course, credits: number): PartResult {
-  const components = defs.map((def) => componentResult(def, course.marks[def.key]));
+  const components = defs.map((def) =>
+    componentResult(def, course.marks[def.key], componentWeight(def, course.marks)),
+  );
   let internalMarks = 0;
   let internalPossible = 0;
   let marks = 0;
@@ -101,10 +110,10 @@ function partResult(part: Part, defs: ComponentDef[], course: Course, credits: n
   for (const c of components) {
     if (c.marks === null) continue;
     marks += c.marks;
-    possible += c.def.weight;
+    possible += c.weight;
     if (c.def.internal) {
       internalMarks += c.marks;
-      internalPossible += c.def.weight;
+      internalPossible += c.weight;
     }
   }
   return {
@@ -116,7 +125,7 @@ function partResult(part: Part, defs: ComponentDef[], course: Course, credits: n
     marks,
     possible,
     percent: possible > 0 ? (marks / possible) * 100 : null,
-    complete: possible === 100,
+    complete: Math.abs(possible - 100) < 1e-9,
   };
 }
 
@@ -131,11 +140,16 @@ export type CourseResult = {
   theory: PartResult | null;
   lab: PartResult | null;
   credits: number;
-  /** Theory and lab percentages combined by credit hours. */
-  percent: number | null;
-  gradeFromMarks: ReturnType<typeof gradeForPercent> | null;
-  /** 0 to 1: how much of the course's marks have been entered, weighted by credits. */
-  coverage: number;
+  /**
+   * The course's marks out of 100: each part's marks as its share by credit hours, added up
+   * (2+1: theory out of 66.67 plus lab out of 33.33). Like each part's marks, quizzes and
+   * assignments count the boxes filled in, and an empty midterm or final counts 0.
+   */
+  marks: number;
+  /** The grade and GPA those marks give. */
+  grade: Grade | null;
+  /** True once something is entered, so the result cards have something to show. */
+  started: boolean;
   complete: boolean;
 };
 
@@ -149,24 +163,16 @@ export function courseResult(course: Course, scale: GradeBand[]): CourseResult {
   const parts = [theory, lab].filter((p): p is PartResult => p !== null);
 
   const credits = parts.reduce((sum, p) => sum + p.credits, 0);
-  let weighted = 0;
-  let weight = 0;
-  let covered = 0;
-  for (const p of parts) {
-    covered += (p.possible / 100) * p.credits;
-    if (p.percent === null) continue;
-    weighted += p.percent * p.credits;
-    weight += p.credits;
-  }
-  const percent = weight > 0 ? weighted / weight : null;
+  const marks = credits > 0 ? parts.reduce((sum, p) => sum + p.marks * p.credits, 0) / credits : 0;
+  const started = parts.some((p) => p.possible > 0);
 
   return {
     theory,
     lab,
     credits,
-    percent,
-    gradeFromMarks: percent === null ? null : gradeForPercent(percent, scale),
-    coverage: credits > 0 ? covered / credits : 0,
+    marks,
+    grade: started ? gradeForPercent(marks, scale) : null,
+    started,
     complete: parts.length > 0 && parts.every((p) => p.complete),
   };
 }

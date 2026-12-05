@@ -8,8 +8,8 @@ An unofficial student tool. Not affiliated with COMSATS University Islamabad.
 
 - **Internal Marks:** quizzes, assignments, midterms and finals for theory and lab, with every total already filled in. Enter or Tab jumps to the next box.
   - Starts with Subject 1, and + adds the next subject at once with its name ready to type over.
-  - Theory and lab each have their own card, marked out of 100, and the summary also shows each part's share of the course by credit hours (2+1 gives theory /66.67 and lab /33.33).
-  - The pencil on a row changes its totals, and for quizzes and assignments how many there are (up to 4).
+  - Theory and lab each have their own card, marked out of 100. Under them, each part's bars, one under the other, show its marks and its share of the course by credit hours (2+1 gives theory /66.67 and lab /33.33), beside two cards with the course's GPA and marks out of 100.
+  - − and + on the quiz and assignment rows set how many there are, from 0 to 6. Lab quizzes start at none. The pencil changes the totals.
 - **Final Exam Target:** pick a grade and see the marks you need in the final.
 - **GPA Calculator:** a standalone page. Pick each course's credit hours and grade. The grading table shows every course's GPA and grade with a bar out of 4.00, beside the semester GPA. Saved in the browser, and Reset starts over with six empty courses.
 - **CGPA Calculator:** a standalone page with two modes, each saved separately until you press Reset.
@@ -27,9 +27,9 @@ Uses the CUI scale for students admitted in Fall 2021 or later (CUI Graduate Han
 | | Weight |
 |---|---|
 | Theory | Quizzes 15, assignments 10, midterm 25, final 50 |
-| Lab | Lab assignments 25, lab midterm 25, lab final 50 |
+| Lab | Lab quizzes 15, lab assignments 10, lab midterm 25, lab final 50 |
 
-A subject with a lab combines theory and lab by credit hours.
+Quizzes and assignments share 25 in each part: with none of one, the other counts the full 25. Lab quizzes start at none, so lab assignments count 25 until you add one. A subject with a lab combines theory and lab by credit hours.
 
 ## Tech
 

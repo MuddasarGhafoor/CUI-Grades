@@ -217,9 +217,16 @@ export async function renderResultImage(doc: ExportDoc): Promise<Blob> {
       ctx.fillText(cell.text, x, mid - 1);
       return;
     }
-    ctx.font = `${cell.strong ? "600 " : ""}26px ${sans}`;
+    // A long cell (five or six marks) shrinks a little before it is cut short.
+    const room = col.width - 16;
+    let size = 26;
+    ctx.font = `${cell.strong ? "600 " : ""}${size}px ${sans}`;
+    while (size > 20 && ctx.measureText(cell.text).width > room) {
+      size -= 1;
+      ctx.font = `${cell.strong ? "600 " : ""}${size}px ${sans}`;
+    }
     ctx.fillStyle = cell.tone ? TONE[cell.tone] : cell.muted ? C.muted : C.fg;
-    ctx.fillText(fit(ctx, cell.text, col.width - 16), x, mid);
+    ctx.fillText(fit(ctx, cell.text, room), x, mid);
   };
 
   doc.rows.forEach((row, i) => {

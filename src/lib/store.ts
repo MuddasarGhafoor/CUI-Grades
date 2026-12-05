@@ -1,5 +1,13 @@
 import { useSyncExternalStore } from "react";
-import { ALL_COMPONENTS, type ComponentDef } from "./assessments";
+import {
+  ALL_COMPONENTS,
+  COMPONENT_BY_KEY,
+  MAX_BOXES,
+  minBoxes,
+  partnerOf,
+  type ComponentDef,
+  type ListKey,
+} from "./assessments";
 import { SEMESTER_DEFAULT_NAME } from "./cgpa";
 import { CUI_GRADE_SCALE, type GradeBand } from "./grading";
 import type {
@@ -36,7 +44,7 @@ export function createMark(def: ComponentDef): Mark {
   return { obtained: "", total: String(def.defaultTotal) };
 }
 
-/** Pre-filled marks: 4 quizzes, 4 assignments and 4 lab assignments, every total already set. */
+/** Pre-filled marks: 4 quizzes, 4 assignments, no lab quizzes and 4 lab assignments, every total set. */
 export function createCourseMarks(): CourseMarks {
   const marks = {} as Record<string, Mark | Mark[]>;
   for (const def of ALL_COMPONENTS) {
@@ -148,13 +156,18 @@ function normalizeCourse(raw: Record<string, unknown>): Course {
   const marks = {} as Record<string, Mark | Mark[]>;
   for (const def of ALL_COMPONENTS) {
     const value = rawMarks[def.key];
-    // Lists hold 1 to defaultCount (4) boxes: students can remove boxes but never go past 4.
+    // Lists hold 0 to MAX_BOXES (6) boxes. A list saved before it existed (lab quizzes) starts as new.
     marks[def.key] =
       def.kind === "list"
-        ? Array.isArray(value) && value.length > 0
-          ? value.slice(0, def.defaultCount).map((m) => normalizeMark(m, def))
+        ? Array.isArray(value)
+          ? value.slice(0, MAX_BOXES).map((m) => normalizeMark(m, def))
           : base.marks[def.key]
         : normalizeMark(value, def);
+  }
+  // Quizzes and assignments share 25, so a part always keeps at least one of them.
+  for (const key of ["assignments", "labAssignments"] as const) {
+    const list = marks[key] as Mark[];
+    if (list.length === 0 && (marks[partnerOf(key)] as Mark[]).length === 0) marks[key] = base.marks[key];
   }
   const credits = (v: unknown, fallback: number) =>
     typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : fallback;
@@ -360,6 +373,23 @@ export function updateCourse(id: string, mutate: (course: Course) => void) {
   updateData((d) => {
     const course = d.courses.find((c) => c.id === id);
     if (course) mutate(course);
+  });
+}
+
+/** One more quiz or assignment box, out of the same total as the last one. Up to MAX_BOXES. */
+export function addBox(courseId: string, key: ListKey) {
+  updateCourse(courseId, (c) => {
+    const list = c.marks[key];
+    if (list.length >= MAX_BOXES) return;
+    const def = COMPONENT_BY_KEY[key];
+    list.push({ obtained: "", total: list.at(-1)?.total ?? String(def.defaultTotal) });
+  });
+}
+
+/** Removes the last quiz or assignment box, mark and all. Never below minBoxes. */
+export function removeBox(courseId: string, key: ListKey) {
+  updateCourse(courseId, (c) => {
+    if (c.marks[key].length > minBoxes(key, c.marks)) c.marks[key].pop();
   });
 }
 
