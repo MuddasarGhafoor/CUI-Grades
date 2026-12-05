@@ -1,78 +1,68 @@
 "use client";
 
 import { useState } from "react";
+import { PAGE_WIDTH } from "@/components/ui/page-layout";
 import { courseResult } from "@/lib/calc";
-import { setActiveCourse, useAppData } from "@/lib/store";
+import { addSubject, setActiveCourse, useAppData } from "@/lib/store";
 import { useIsClient } from "@/lib/use-is-client";
-import { AddSubjectForm } from "./add-subject-form";
 import { FinalTarget } from "./final-target";
 import { PartCard } from "./part-card";
 import { SubjectHeader } from "./subject-header";
 import { SubjectSummary } from "./subject-summary";
 import { SubjectTabs } from "./subject-tabs";
 
+/**
+ * Internal Marks page, at the same width as the GPA and CGPA pages. Never empty: there is
+ * always at least one subject. Tabs, the subject card, Theory and Lab one under the other,
+ * the result row, then the target.
+ */
 export function InternalMarksApp() {
   const isClient = useIsClient();
   const data = useAppData();
-  const [adding, setAdding] = useState(false);
+  // The subject just added with +, so its name box opens focused and ready to type over.
+  const [justAdded, setJustAdded] = useState<string | null>(null);
 
   // Saved data only exists in the browser. Show a quiet placeholder until it is read.
   if (!isClient) {
-    return <div aria-hidden="true" className="card h-72" />;
+    return <div aria-hidden="true" className={`card h-72 ${PAGE_WIDTH}`} />;
   }
 
   const { courses, settings } = data;
   const scale = settings.gradeScale;
-  const fallbackName = `Subject ${courses.length + 1}`;
-  const active = courses.find((c) => c.id === data.activeCourseId) ?? courses[0] ?? null;
-
-  if (!active) {
-    return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col justify-center py-10 md:min-h-[50vh]">
-        <h2 className="mb-3 text-center text-lg font-semibold">Add Your First Subject</h2>
-        <AddSubjectForm fallbackName={fallbackName} onDone={() => setAdding(false)} />
-      </div>
-    );
-  }
+  const active = courses.find((c) => c.id === data.activeCourseId) ?? courses[0];
+  if (!active) return null;
 
   const result = courseResult(active, scale);
+  // A grade on a tab only once every mark of that subject is in, so it never looks final too early.
   const letters = Object.fromEntries(
-    courses.map((c) => [c.id, courseResult(c, scale).gradeFromMarks?.letter]),
+    courses.map((c) => {
+      const r = courseResult(c, scale);
+      return [c.id, r.complete ? r.gradeFromMarks?.letter : undefined];
+    }),
   );
-  const bothParts = Boolean(result.theory && result.lab);
 
-  // Full width: tabs, subject row, Theory and Lab side by side, the results strip, then the target.
   return (
-    <div className="space-y-4">
+    <div className={`space-y-4 ${PAGE_WIDTH}`}>
       <SubjectTabs
         courses={courses}
         activeId={active.id}
         letters={letters}
         onSelect={(id) => {
           setActiveCourse(id);
-          setAdding(false);
+          setJustAdded(null);
         }}
-        onAdd={() => setAdding(true)}
+        onAdd={() => setJustAdded(addSubject().id)}
       />
 
-      {adding && (
-        <AddSubjectForm
-          fallbackName={fallbackName}
-          onDone={() => setAdding(false)}
-          onCancel={() => setAdding(false)}
-        />
-      )}
+      {/* Keyed by subject so the name box is fresh for each one (and focuses after +). */}
+      <SubjectHeader key={`subject-${active.id}`} course={active} focusName={justAdded === active.id} />
 
-      <SubjectHeader course={active} />
-
-      <div className={`grid items-start gap-4 ${bothParts ? "lg:grid-cols-2" : ""}`}>
-        {result.theory && <PartCard course={active} part={result.theory} />}
-        {result.lab && <PartCard course={active} part={result.lab} />}
-      </div>
+      {result.theory && <PartCard course={active} part={result.theory} />}
+      {result.lab && <PartCard course={active} part={result.lab} />}
 
       <SubjectSummary result={result} />
 
-      <FinalTarget key={active.id} course={active} scale={scale} />
+      <FinalTarget key={`target-${active.id}`} course={active} scale={scale} />
     </div>
   );
 }

@@ -55,8 +55,20 @@ export function createCourse(name: string, theoryCredits = 3, labCredits = 0): C
     theoryCredits,
     labCredits,
     marks: createCourseMarks(),
-    manualGrade: null,
   };
+}
+
+/** The third subject is "Subject 3", or the next number up if a subject already has that name. */
+export function nextSubjectName(courses: Course[]): string {
+  const taken = new Set(courses.map((c) => c.name.trim().toLowerCase()));
+  let n = courses.length + 1;
+  while (taken.has(`subject ${n}`)) n++;
+  return `Subject ${n}`;
+}
+
+/** The Internal Marks page is never empty: it starts with one 3-credit subject, ready to fill in. */
+export function defaultCourses(): Course[] {
+  return [createCourse(nextSubjectName([]))];
 }
 
 export const GPA_DEFAULT_COURSES = 6;
@@ -103,10 +115,11 @@ export function defaultSettings(): Settings {
 }
 
 export function defaultData(): AppData {
+  const courses = defaultCourses();
   return {
     version: DATA_VERSION,
-    courses: [],
-    activeCourseId: null,
+    courses,
+    activeCourseId: courses[0].id,
     gpaCourses: defaultGpaCourses(),
     cgpa: defaultCgpaData(),
     settings: defaultSettings(),
@@ -135,10 +148,11 @@ function normalizeCourse(raw: Record<string, unknown>): Course {
   const marks = {} as Record<string, Mark | Mark[]>;
   for (const def of ALL_COMPONENTS) {
     const value = rawMarks[def.key];
+    // Lists hold 1 to defaultCount (4) boxes: students can remove boxes but never go past 4.
     marks[def.key] =
       def.kind === "list"
-        ? Array.isArray(value)
-          ? value.map((m) => normalizeMark(m, def))
+        ? Array.isArray(value) && value.length > 0
+          ? value.slice(0, def.defaultCount).map((m) => normalizeMark(m, def))
           : base.marks[def.key]
         : normalizeMark(value, def);
   }
@@ -150,7 +164,6 @@ function normalizeCourse(raw: Record<string, unknown>): Course {
     theoryCredits: credits(raw.theoryCredits, 3),
     labCredits: credits(raw.labCredits, 0),
     marks: marks as CourseMarks,
-    manualGrade: typeof raw.manualGrade === "string" ? raw.manualGrade : null,
   };
 }
 
@@ -207,7 +220,8 @@ function normalize(raw: unknown): AppData {
   const base = defaultData();
   if (!isObject(raw) || raw.version !== DATA_VERSION) return base;
 
-  const courses = Array.isArray(raw.courses) ? raw.courses.filter(isObject).map(normalizeCourse) : [];
+  const saved = Array.isArray(raw.courses) ? raw.courses.filter(isObject).map(normalizeCourse) : [];
+  const courses = saved.length > 0 ? saved : defaultCourses();
   const gpaCourses = Array.isArray(raw.gpaCourses)
     ? raw.gpaCourses.filter(isObject).map((g) => {
         const credits = Number(g.credits);
@@ -322,10 +336,17 @@ export function addCourse(name: string, theoryCredits = 3, labCredits = 0): Cour
   return course;
 }
 
+/** Adds the next "Subject N" (3 theory credits) and opens it. */
+export function addSubject(): Course {
+  return addCourse(nextSubjectName(getData().courses));
+}
+
+/** Deleting the last subject leaves a fresh "Subject 1", so the page is never empty. */
 export function removeCourse(id: string) {
   updateData((d) => {
     d.courses = d.courses.filter((c) => c.id !== id);
-    if (d.activeCourseId === id) d.activeCourseId = d.courses[0]?.id ?? null;
+    if (d.courses.length === 0) d.courses = defaultCourses();
+    if (!d.courses.some((c) => c.id === d.activeCourseId)) d.activeCourseId = d.courses[0].id;
   });
 }
 

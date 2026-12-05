@@ -241,7 +241,7 @@ textarea:focus-visible,
     background: #ffffff;
   }
 
-  /* On the GPA and CGPA pages, print only the result sheet. */
+  /* On the Internal Marks, GPA and CGPA pages, print only the result sheet. */
   html[data-print-sheet] body > :not(#print-sheet) {
     display: none !important;
   }

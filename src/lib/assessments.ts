@@ -22,6 +22,7 @@ type BaseDef = {
   internal: boolean;
 };
 
+/** defaultCount is also the most boxes a list can have; students can lower it, down to 1. */
 export type ListDef = BaseDef & { key: ListKey; kind: "list"; defaultCount: number };
 export type SingleDef = BaseDef & { key: SingleKey; kind: "single" };
 export type ComponentDef = ListDef | SingleDef;
@@ -66,9 +67,6 @@ export function rowSingular(def: ComponentDef): string {
   const singular = def.singular.replace(/^lab /, "");
   return singular === "final" ? "final exam" : singular;
 }
-
-/** Lab has no quizzes. Its card still shows a greyed-out quizzes row so both cards line up. */
-export const LAB_QUIZ_PLACEHOLDER = { label: "Quizzes", count: 4, total: 10 };
 
 /** Internal marks per part are out of 50 (everything except the 50-mark final). */
 export const INTERNAL_OUT_OF = 50;

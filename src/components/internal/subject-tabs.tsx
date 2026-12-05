@@ -7,7 +7,7 @@ import type { Course } from "@/lib/types";
 type SubjectTabsProps = {
   courses: Course[];
   activeId: string;
-  /** Letter grade so far for each subject id, shown next to its name. */
+  /** Letter grade for each subject id, shown next to its name once every box is filled in. */
   letters: Record<string, string | undefined>;
   onSelect: (id: string) => void;
   onAdd: () => void;

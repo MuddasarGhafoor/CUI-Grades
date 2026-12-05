@@ -122,6 +122,11 @@ function partResult(part: Part, defs: ComponentDef[], course: Course, credits: n
 
 /* ---------- whole course ---------- */
 
+/** A part's share of the course by credit hours, as a percentage: 3 of 4 → 75, 2 of 3 → 66.67. */
+export function creditShare(credits: number, totalCredits: number): number {
+  return totalCredits > 0 ? Number(((credits / totalCredits) * 100).toFixed(2)) : 0;
+}
+
 export type CourseResult = {
   theory: PartResult | null;
   lab: PartResult | null;

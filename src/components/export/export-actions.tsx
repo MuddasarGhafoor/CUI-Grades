@@ -6,19 +6,21 @@ import { buildCgpaExport } from "@/lib/export/cgpa-doc";
 import type { ExportDoc } from "@/lib/export/doc";
 import { buildGpaExport } from "@/lib/export/gpa-doc";
 import { downloadBlob, renderResultImage } from "@/lib/export/image";
+import { buildInternalExport } from "@/lib/export/internal-doc";
 import { getData, useAppData } from "@/lib/store";
 import type { AppData } from "@/lib/types";
 import { useIsClient } from "@/lib/use-is-client";
 
-export type ExportPage = "gpa" | "cgpa";
+export type ExportPage = "internal" | "gpa" | "cgpa";
 
 /** Each page exports only its own data. */
 export const EXPORTS: Record<ExportPage, { build: (data: AppData) => ExportDoc; filename: string; shareTitle: string }> = {
+  internal: { build: buildInternalExport, filename: "cui-grades-internal-marks.png", shareTitle: "My internal marks" },
   gpa: { build: buildGpaExport, filename: "cui-grades-gpa-result.png", shareTitle: "My semester result" },
   cgpa: { build: buildCgpaExport, filename: "cui-grades-cgpa-result.png", shareTitle: "My CGPA" },
 };
 
-/** "Save Image" and "Print or PDF" buttons for the GPA and CGPA pages. */
+/** "Save Image" and "Print or PDF" buttons for the Internal Marks, GPA and CGPA pages. */
 export function ExportActions({ page }: { page: ExportPage }) {
   const isClient = useIsClient();
   const data = useAppData();
@@ -27,7 +29,7 @@ export function ExportActions({ page }: { page: ExportPage }) {
 
   if (!isClient) return null;
   const { build, filename, shareTitle } = EXPORTS[page];
-  // Disabled until the page has something to show (a graded course, or a CGPA).
+  // Disabled until the page has something to show (a mark, a graded course, or a CGPA).
   const empty = !build(data).ready;
 
   async function saveImage() {

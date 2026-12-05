@@ -1,7 +1,6 @@
 import { COMPONENT_BY_KEY, MAX_LAB_CREDITS, MAX_THEORY_CREDITS } from "../assessments";
 import { parseNumber } from "../calc";
 import { formatMarks, titleCase } from "../format";
-import { bandForLetter } from "../grading";
 import { findQuickEntryProblem, mergeQuickEntry, parseQuickEntry } from "../quick-entry";
 import {
   addCourse,
@@ -206,21 +205,6 @@ function run(cmd: VoiceCommand): VoiceOutcome {
     case "bulk":
       return runBulk(cmd);
 
-    case "grade": {
-      const course = activeCourse(data);
-      if (!course) return fail(NO_SUBJECT);
-      if (cmd.letter !== null && !bandForLetter(cmd.letter, data.settings.gradeScale)) {
-        return fail(`${cmd.letter} isn't on the grade scale.`);
-      }
-      const label =
-        cmd.letter === null ? `${course.name}: grade from marks` : `${course.name}: grade ${cmd.letter}`;
-      return tracked(label, () => {
-        updateCourse(course.id, (c) => {
-          c.manualGrade = cmd.letter;
-        });
-        return done(label);
-      });
-    }
   }
 }
 

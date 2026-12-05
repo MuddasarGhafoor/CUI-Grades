@@ -14,7 +14,6 @@ export type VoiceCommand =
   | { type: "credits"; theory: number; lab: number }
   | { type: "mark"; key: ComponentKey; index: number | null; obtained: number; total: number | null }
   | { type: "bulk"; key: ListKey; text: string }
-  | { type: "grade"; letter: string | null }
   | { type: "undo" }
   | { type: "help" }
   | { type: "stop" };
@@ -101,22 +100,6 @@ function numberTokens(text: string): NumberToken[] {
   return tokens;
 }
 
-/** "b plus", "B+", "a minus", "bee plus" → "B+" / "A-". */
-export function parseGradeLetter(text: string): string | null {
-  let t = text
-    .toLowerCase()
-    .replace(/\bplus\b/g, "+")
-    .replace(/\bminus\b|\bdash\b/g, "-")
-    .replace(/\s+/g, "");
-  t = t
-    .replace(/^(?:bee|be)(?=[+-]?$)/, "b")
-    .replace(/^(?:see|sea|si)(?=[+-]?$)/, "c")
-    .replace(/^(?:dee|di)(?=[+-]?$)/, "d")
-    .replace(/^(?:ay|eh)(?=[+-]?$)/, "a");
-  const match = t.match(/^([abcdf])([+-]?)$/);
-  return match ? `${match[1].toUpperCase()}${match[2]}` : null;
-}
-
 const isListKey = (key: ComponentKey): key is ListKey =>
   key === "quizzes" || key === "assignments" || key === "labAssignments";
 
@@ -161,14 +144,6 @@ export function parseVoiceCommand(raw: string): ParseResult {
   )
     .replace(/\s+/g, " ")
     .trim();
-
-  const grade = n.match(/^(?:set\s+)?(?:the\s+)?grade\s+(?:to\s+|is\s+|as\s+)?(.+)$/);
-  if (grade) {
-    const value = grade[1].trim();
-    if (/^(?:from marks|auto|automatic|clear|none|reset|remove)$/.test(value)) return ok({ type: "grade", letter: null });
-    const letter = parseGradeLetter(value);
-    return letter ? ok({ type: "grade", letter }) : fail(`"${value}" isn't a grade. Try "grade B plus".`);
-  }
 
   const credits = n.match(/^(?:set\s+)?credits?(?:\s+hours?)?\s+(?:to\s+|are\s+)?(\d)(?:\s*(?:\+|plus|and)\s*(\d))?$/);
   if (credits) return ok({ type: "credits", theory: Number(credits[1]), lab: Number(credits[2] ?? 0) });

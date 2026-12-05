@@ -60,6 +60,11 @@ export type ExportDoc = {
   title: string;
   /** Colour of the title's underline. */
   tone: ExportTone;
+  /**
+   * Image only: written on the title's line, on the right, e.g. the subject on Internal Marks.
+   * The printed sheet already names it in the table's title.
+   */
+  subtitle?: string;
   /** Always three figure cards. */
   stats: [ExportStat, ExportStat, ExportStat];
   tableTitle: string;

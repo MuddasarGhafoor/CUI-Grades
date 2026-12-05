@@ -7,6 +7,9 @@ An unofficial student tool. Not affiliated with COMSATS University Islamabad.
 ## Features
 
 - **Internal Marks:** quizzes, assignments, midterms and finals for theory and lab, with every total already filled in. Enter or Tab jumps to the next box.
+  - Starts with Subject 1, and + adds the next subject at once with its name ready to type over.
+  - Theory and lab each have their own card, marked out of 100, and the summary also shows each part's share of the course by credit hours (2+1 gives theory /66.67 and lab /33.33).
+  - The pencil on a row changes its totals, and for quizzes and assignments how many there are (up to 4).
 - **Final Exam Target:** pick a grade and see the marks you need in the final.
 - **GPA Calculator:** a standalone page. Pick each course's credit hours and grade. The grading table shows every course's GPA and grade with a bar out of 4.00, beside the semester GPA. Saved in the browser, and Reset starts over with six empty courses.
 - **CGPA Calculator:** a standalone page with two modes, each saved separately until you press Reset.
@@ -14,7 +17,7 @@ An unofficial student tool. Not affiliated with COMSATS University Islamabad.
   - *Semester-wise:* every semester's credit hours plus either the CGPA after it (as the portal lists it, the default) or its GPA. The other one is worked out, so you can find each semester's GPA from the portal's CGPA list. Shows a trend chart, details, a semester breakdown with the change, and the CGPA.
   - Both show the working with your own numbers.
 - **Guide:** the official grade scale, mark weights, how GPA and CGPA are worked out (with examples), and the keyboard shortcuts.
-- **Export:** on the GPA and CGPA pages, save the result as an image (shares straight to WhatsApp on phones) or print / save as PDF. The image is a compact summary. The printed sheet adds each course's grade bar (GPA), or the details, comparison bars, trend chart and notes such as left-out semesters (CGPA).
+- **Export:** on the Internal Marks, GPA and CGPA pages, save the result as an image (shares straight to WhatsApp on phones) or print / save as PDF on one A4 page. The image is a compact summary. Internal Marks exports the subject on screen with every mark. The printed sheet adds each course's grade bar (GPA), or the details, comparison bars, trend chart and notes such as left-out semesters (CGPA).
 - Dark and light themes. Everything is saved in the browser, so there are no accounts and no server.
 
 ## Grading

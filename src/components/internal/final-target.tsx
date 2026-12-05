@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/ui/icons";
-import { LAB_QUIZ_PLACEHOLDER, rowLabel } from "@/lib/assessments";
+import { rowLabel } from "@/lib/assessments";
 import { formatMarks, formatPercent } from "@/lib/format";
 import { gradeForPercent, type Grade, type GradeBand } from "@/lib/grading";
 import {
@@ -127,18 +127,6 @@ function PartPlan({ part, row }: { part: TargetPart; row: TargetRow | null }) {
         {isLab ? "Lab" : "Theory"}
       </h4>
       <div className="divide-y divide-line">
-        {isLab && (
-          <div className={`${PLAN_ROW} opacity-50`} aria-disabled="true">
-            <span className={`${PLAN_NAME} text-muted`}>{LAB_QUIZ_PLACEHOLDER.label}</span>
-            <span className={PLAN_CHIPS}>
-              {Array.from({ length: LAB_QUIZ_PLACEHOLDER.count }, (_, i) => (
-                <span key={i} className={`${CHIP} border border-line text-muted`}>
-                  -<span className="text-[11px]">/{LAB_QUIZ_PLACEHOLDER.total}</span>
-                </span>
-              ))}
-            </span>
-          </div>
-        )}
         {part.components.map(({ def, entries }) => (
           <div key={def.key} className={PLAN_ROW}>
             <span className={PLAN_NAME}>{rowLabel(def)}</span>

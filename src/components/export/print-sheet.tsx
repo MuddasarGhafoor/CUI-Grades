@@ -12,6 +12,7 @@ import { PrintSection } from "./print-sections";
 
 /** Pages with a printable result, and which export each one uses. */
 const RESULT_PAGES: { path: string; page: ExportPage }[] = [
+  { path: "/internal-marks", page: "internal" },
   { path: "/gpa-calculator", page: "gpa" },
   { path: "/cgpa-calculator", page: "cgpa" },
 ];
@@ -92,7 +93,7 @@ function Sections({ sections }: { sections: ExportSection[] }) {
 
 /**
  * A colourful, printer-friendly result sheet: the figures, the table with its notes, then the
- * page's other result blocks (details, comparison bars, trend). On the GPA and CGPA pages,
+ * page's other result blocks (details, comparison bars, trend). On the Internal Marks, GPA and CGPA pages,
  * printing (or "Save as PDF") shows only this sheet instead of the interactive page.
  * Must be a direct child of <body>; the CSS in globals.css does the switching.
  */

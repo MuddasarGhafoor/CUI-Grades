@@ -119,6 +119,14 @@ export async function renderResultImage(doc: ExportDoc): Promise<Blob> {
   ctx.fillStyle = C.fg;
   ctx.font = `56px ${display}`;
   ctx.fillText(doc.title, M, titleY);
+  if (doc.subtitle) {
+    const room = W - M * 2 - ctx.measureText(doc.title).width - 40;
+    ctx.font = `600 28px ${sans}`;
+    ctx.fillStyle = C.muted;
+    ctx.textAlign = "right";
+    ctx.fillText(fit(ctx, doc.subtitle, room), W - M, titleY);
+    ctx.textAlign = "left";
+  }
   ctx.fillStyle = TONE[doc.tone];
   roundedRect(ctx, M, titleY + 16, 72, 6, 3);
   ctx.fill();

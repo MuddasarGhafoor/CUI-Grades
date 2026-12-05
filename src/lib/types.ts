@@ -15,8 +15,6 @@ export type Course = {
   theoryCredits: number;
   labCredits: number;
   marks: CourseMarks;
-  /** Letter grade set with the voice command "grade B plus". When set, it replaces the grade from marks. */
-  manualGrade: string | null;
 };
 
 /** A course on the GPA page. The GPA page is standalone: no other page reads or writes these. */

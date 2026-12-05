@@ -1,4 +1,4 @@
-import { LAB_QUIZ_PLACEHOLDER, rowLabel } from "@/lib/assessments";
+import { rowLabel } from "@/lib/assessments";
 import type { PartResult } from "@/lib/calc";
 import { formatMarks } from "@/lib/format";
 
@@ -9,20 +9,13 @@ const ROW = "grid grid-cols-[6.5rem_3.5rem_minmax(0,1fr)] items-center gap-2 tex
 
 /**
  * Each assessment on its own line: name, marks, then its bar after them.
- * Lab gets a greyed-out quizzes line so theory and lab line up.
+ * Lab assignments use the same colour as theory assignments, and so on down.
  */
 export function ComponentBars({ part }: { part: PartResult }) {
   const isLab = part.part === "lab";
 
   return (
     <ul className="space-y-1.5">
-      {isLab && (
-        <li className={`${ROW} opacity-50`} aria-disabled="true">
-          <span className="truncate text-muted">{LAB_QUIZ_PLACEHOLDER.label}</span>
-          <span className="text-right text-muted">-</span>
-          <span className="h-1.5 rounded-full bg-surface-2" />
-        </li>
-      )}
       {part.components.map((c, i) => {
         const color = COLORS[(isLab ? i + 1 : i) % COLORS.length];
         const width = c.marks === null ? 0 : (c.marks / c.def.weight) * 100;
