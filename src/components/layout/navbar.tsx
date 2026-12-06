@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { Icon } from "@/components/ui/icons";
-import { CALCULATORS, GUIDE } from "@/lib/nav";
+import { CALCULATORS, GUIDE, REPO_URL } from "@/lib/nav";
 import { TONE_CLASS, type Tone } from "@/lib/tones";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -22,7 +22,7 @@ function Underline({ active, tone }: { active: boolean; tone: Tone }) {
 
 /**
  * Three columns: logo on the far left, the three calculators centred,
- * and the Guide and theme icons on the far right.
+ * and the Guide, GitHub and theme icons on the far right.
  */
 export function Navbar() {
   const pathname = usePathname();
@@ -71,6 +71,16 @@ export function Navbar() {
           >
             <Icon name="book" size={19} />
           </Link>
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Source code on GitHub (opens in a new tab)"
+            title="Source code on GitHub"
+            className="grid size-9 place-items-center rounded-lg text-muted transition-colors hover:text-fg"
+          >
+            <Icon name="github" size={18} />
+          </a>
           <ThemeToggle />
         </div>
       </div>

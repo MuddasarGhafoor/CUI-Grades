@@ -9,8 +9,7 @@ import {
 } from "@/lib/assessments";
 
 function prefilled(def: ComponentDef): string {
-  if (def.kind === "single") return `${def.defaultTotal}`;
-  return def.defaultCount === 0 ? "None at first" : `${def.defaultCount} × ${def.defaultTotal}`;
+  return def.kind === "single" ? `${def.defaultTotal}` : `${def.defaultCount} × ${def.defaultTotal}`;
 }
 
 /** One part (theory or lab) in its own bordered block, so the two never run together. */
@@ -66,9 +65,9 @@ export function WeightsTable() {
       <Group title="Theory" defs={THEORY_COMPONENTS} />
       <Group title="Lab" defs={LAB_COMPONENTS} />
       <p className="text-xs text-muted">
-        Quizzes and assignments share {SESSIONAL_WEIGHT}% in each part: 15 and 10 when both have boxes, and the
-        full {SESSIONAL_WEIGHT} to one when the other has none. Lab quizzes start at none, so lab assignments count{" "}
-        {SESSIONAL_WEIGHT}%. Change how many with − and + on each row, from 0 to {MAX_BOXES}.
+        In theory, quizzes and assignments share {SESSIONAL_WEIGHT}%: 15 and 10 when both have boxes, and the
+        full {SESSIONAL_WEIGHT} to one when the other has none. Labs have no quizzes, so lab assignments count{" "}
+        {SESSIONAL_WEIGHT}%. Change how many with − and + on each row, up to {MAX_BOXES}.
       </p>
     </div>
   );

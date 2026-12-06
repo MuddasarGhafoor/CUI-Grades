@@ -12,7 +12,7 @@ const BUTTON =
 const ARMED = "grid size-7 place-items-center rounded-md border border-err/60 bg-err/10 text-[13px] font-semibold text-err";
 
 /**
- * − and + at the end of a quiz or assignment row, for 0 up to 6 boxes. A new box is out of the
+ * − and + at the end of a quiz or assignment row, for 0 up to 6 boxes (lab assignments from 1). A new box is out of the
  * same total as the last one. Removing a box that holds a mark asks first: the − turns into a
  * "?", and a second click within 3 seconds removes it. Both are out of the Tab order, so Tab moves
  * from one mark box to the next.
@@ -35,9 +35,12 @@ export function BoxStepper({ course, def }: { course: Course; def: ListDef }) {
   let removeTitle = lastHasMark ? `Remove ${singular} ${count} and its mark` : `Remove ${singular} ${count}`;
   if (count === 0) removeTitle = `No ${label.toLowerCase()} to remove`;
   else if (atMin) {
-    // Quizzes and assignments share the part's 25%, so one of them always stays.
-    const other = rowLabel(COMPONENT_BY_KEY[partnerOf(def.key)]).toLowerCase();
-    removeTitle = `There are no ${other}, so keep at least one ${singular.toLowerCase()}`;
+    // Quizzes and assignments share theory's 25%, so one of them always stays.
+    // Lab assignments are the lab's whole 25%, so at least one always stays.
+    const partner = partnerOf(def.key);
+    removeTitle = partner
+      ? `There are no ${rowLabel(COMPONENT_BY_KEY[partner]).toLowerCase()}, so keep at least one ${singular.toLowerCase()}`
+      : `Keep at least one ${singular.toLowerCase()}`;
   }
 
   return (

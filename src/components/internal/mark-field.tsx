@@ -22,7 +22,7 @@ type MarkFieldProps = {
   label: string;
   mark: Mark;
   onChange?: (value: string) => void;
-  /** Greyed out and not clickable, e.g. quizzes in a lab card. Skipped by Enter/Tab. */
+  /** Greyed out and not clickable. Skipped by Enter/Tab. */
   disabled?: boolean;
 };
 

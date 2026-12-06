@@ -4,7 +4,6 @@ import {
   COMPONENT_BY_KEY,
   MAX_BOXES,
   minBoxes,
-  partnerOf,
   type ComponentDef,
   type ListKey,
 } from "./assessments";
@@ -44,7 +43,7 @@ export function createMark(def: ComponentDef): Mark {
   return { obtained: "", total: String(def.defaultTotal) };
 }
 
-/** Pre-filled marks: 4 quizzes, 4 assignments, no lab quizzes and 4 lab assignments, every total set. */
+/** Pre-filled marks: 4 quizzes, 4 assignments and 4 lab assignments, every total set. */
 export function createCourseMarks(): CourseMarks {
   const marks = {} as Record<string, Mark | Mark[]>;
   for (const def of ALL_COMPONENTS) {
@@ -153,10 +152,11 @@ function normalizeMark(raw: unknown, def: ComponentDef): Mark {
 function normalizeCourse(raw: Record<string, unknown>): Course {
   const base = createCourse(asString(raw.name, "Untitled Subject"));
   const rawMarks = isObject(raw.marks) ? raw.marks : {};
+  // Only today's assessments are read, so lab quizzes from older saves are dropped.
   const marks = {} as Record<string, Mark | Mark[]>;
   for (const def of ALL_COMPONENTS) {
     const value = rawMarks[def.key];
-    // Lists hold 0 to MAX_BOXES (6) boxes. A list saved before it existed (lab quizzes) starts as new.
+    // Lists hold 0 to MAX_BOXES (6) boxes. A list missing from the save starts as new.
     marks[def.key] =
       def.kind === "list"
         ? Array.isArray(value)
@@ -164,11 +164,10 @@ function normalizeCourse(raw: Record<string, unknown>): Course {
           : base.marks[def.key]
         : normalizeMark(value, def);
   }
-  // Quizzes and assignments share 25, so a part always keeps at least one of them.
-  for (const key of ["assignments", "labAssignments"] as const) {
-    const list = marks[key] as Mark[];
-    if (list.length === 0 && (marks[partnerOf(key)] as Mark[]).length === 0) marks[key] = base.marks[key];
-  }
+  // Theory keeps at least one quiz or assignment, and the lab at least one assignment (see minBoxes).
+  const lists = marks as Record<ListKey, Mark[]>;
+  if (lists.assignments.length < minBoxes("assignments", lists as CourseMarks)) lists.assignments = base.marks.assignments;
+  if (lists.labAssignments.length < minBoxes("labAssignments", lists as CourseMarks)) lists.labAssignments = base.marks.labAssignments;
   const credits = (v: unknown, fallback: number) =>
     typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : fallback;
   return {

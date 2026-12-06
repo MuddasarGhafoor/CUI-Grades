@@ -423,7 +423,7 @@ function PartPlan({ part, row }: { part: TargetPart; row: TargetRow | null }) {
         {isLab ? "Lab" : "Theory"}
       </h4>
       <div className="divide-y divide-line">
-        {/* A list with no boxes (lab quizzes start at 0) has nothing to plan. */}
+        {/* A list with no boxes (quizzes or assignments set to 0) has nothing to plan. */}
         {part.components
           .filter(({ entries }) => entries.length > 0)
           .map(({ def, entries }) => (

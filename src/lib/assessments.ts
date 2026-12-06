@@ -3,15 +3,15 @@ import type { CourseMarks } from "./types";
 /**
  * How a CUI course is assessed. Weights are percentages of that part (theory or lab).
  *   Theory: quizzes 15, assignments 10, midterm 25, final 50
- *   Lab:    lab quizzes 15, lab assignments 10, lab midterm 25, lab final 50
- * Quizzes and assignments share each part's 25 (see componentWeight): with no boxes of one,
- * the other counts the full 25. Lab quizzes start at 0 boxes, so lab assignments count 25.
+ *   Lab:    lab assignments 25, lab midterm 25, lab final 50
+ * Theory quizzes and assignments share 25 (see componentWeight): with no boxes of one, the other
+ * counts the full 25. Labs have no quizzes, so lab assignments always count the full 25.
  * Internal (sessional) marks are everything except the final, so 50 per part.
  * Default totals and counts are pre-filled so students only type what they obtained.
  */
 
 export type Part = "theory" | "lab";
-export type ListKey = "quizzes" | "assignments" | "labQuizzes" | "labAssignments";
+export type ListKey = "quizzes" | "assignments" | "labAssignments";
 export type SingleKey = "mid" | "final" | "labMid" | "labFinal";
 export type ComponentKey = ListKey | SingleKey;
 
@@ -40,8 +40,7 @@ export const THEORY_COMPONENTS: ComponentDef[] = [
 ];
 
 export const LAB_COMPONENTS: ComponentDef[] = [
-  { key: "labQuizzes", kind: "list", part: "lab", label: "Lab Quizzes", singular: "lab quiz", weight: 15, defaultTotal: 10, defaultCount: 0, internal: true },
-  { key: "labAssignments", kind: "list", part: "lab", label: "Lab Assignments", singular: "lab assignment", weight: 10, defaultTotal: 10, defaultCount: 4, internal: true },
+  { key: "labAssignments", kind: "list", part: "lab", label: "Lab Assignments", singular: "lab assignment", weight: 25, defaultTotal: 10, defaultCount: 4, internal: true },
   { key: "labMid", kind: "single", part: "lab", label: "Lab Midterm", singular: "lab midterm", weight: 25, defaultTotal: 25, internal: true },
   { key: "labFinal", kind: "single", part: "lab", label: "Lab Final", singular: "lab final", weight: 50, defaultTotal: 50, internal: false },
 ];
@@ -77,36 +76,35 @@ export function rowSingular(def: ComponentDef): string {
 /** Most boxes a list (quizzes or assignments) can have. */
 export const MAX_BOXES = 6;
 
-/** What quizzes and assignments share in each part. */
+/** What quizzes and assignments share in theory, and what lab assignments count for. */
 export const SESSIONAL_WEIGHT = 25;
 
-/** The list that shares the 25 with each list. */
-const PARTNER: Record<ListKey, ListKey> = {
+/** Theory quizzes and assignments share the 25. Lab assignments have no partner. */
+const PARTNER: Partial<Record<ListKey, ListKey>> = {
   quizzes: "assignments",
   assignments: "quizzes",
-  labQuizzes: "labAssignments",
-  labAssignments: "labQuizzes",
 };
 
-/** The other list of the same part: quizzes ↔ assignments, lab quizzes ↔ lab assignments. */
-export const partnerOf = (key: ListKey): ListKey => PARTNER[key];
+/** The list that shares the 25 with this one: quizzes ↔ assignments. None for lab assignments. */
+export const partnerOf = (key: ListKey): ListKey | undefined => PARTNER[key];
 
 function weightFor(def: ComponentDef, boxes: (key: ListKey) => number): number {
   if (def.kind === "single") return def.weight;
   if (boxes(def.key) === 0) return 0;
-  return boxes(PARTNER[def.key]) === 0 ? SESSIONAL_WEIGHT : def.weight;
+  const partner = PARTNER[def.key];
+  return partner && boxes(partner) === 0 ? SESSIONAL_WEIGHT : def.weight;
 }
 
 /**
- * The weight an assessment counts for in this subject. Midterms and finals never change.
- * Quizzes and assignments share 25: 15 and 10 when both have boxes, all 25 to one when the
- * other has none. A list can only reach 0 boxes while the other has some (see minBoxes).
+ * The weight an assessment counts for in this subject. Midterms, finals and lab assignments
+ * never change. Theory quizzes and assignments share 25: 15 and 10 when both have boxes, all 25
+ * to one when the other has none. A list can only reach 0 boxes while the other has some (see minBoxes).
  */
 export function componentWeight(def: ComponentDef, marks: CourseMarks): number {
   return weightFor(def, (key) => marks[key].length);
 }
 
-/** Same, for a new subject's boxes: lab assignments count 25 as lab quizzes start at 0. */
+/** Same, for a new subject's boxes. */
 export function defaultWeight(def: ComponentDef): number {
   return weightFor(def, (key) => {
     const other = COMPONENT_BY_KEY[key];
@@ -114,9 +112,14 @@ export function defaultWeight(def: ComponentDef): number {
   });
 }
 
-/** Fewest boxes a list may have: 0, unless the other list of its part already has none. */
+/**
+ * Fewest boxes a list may have. Quizzes or assignments may go down to 0 while the other has some.
+ * Lab assignments are the lab's whole 25, so they keep at least one box.
+ */
 export function minBoxes(key: ListKey, marks: CourseMarks): number {
-  return marks[PARTNER[key]].length === 0 ? 1 : 0;
+  const partner = PARTNER[key];
+  if (!partner) return 1;
+  return marks[partner].length === 0 ? 1 : 0;
 }
 
 /** Internal marks per part are out of 50 (everything except the 50-mark final). */

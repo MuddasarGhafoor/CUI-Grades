@@ -49,7 +49,7 @@ export function buildInternalExport(data: AppData): ExportDoc {
 
   const rows: ExportRow[] = parts.flatMap((part) => {
     const name = part.part === "theory" ? "Theory" : "Lab";
-    // A list with no boxes (lab quizzes start at 0) counts for nothing, so it is left out.
+    // A list with no boxes (quizzes or assignments set to 0) counts for nothing, so it is left out.
     const shown = part.components.filter((c) => c.boxes > 0);
     const lines: ExportRow[] = shown.map((c, i) => {
       const value = course?.marks[c.def.key];

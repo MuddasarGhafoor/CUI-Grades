@@ -15,7 +15,7 @@ Free, private, and everything stays in your own browser.
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2dd4bf)](LICENSE)
 
-[Features](#features) · [Screenshots](#screenshots) · [How grades are worked out](#how-grades-are-worked-out) · [Getting started](#getting-started) · [Deploy](#deploy-on-vercel)
+[Features](#features) · [Screenshots](#screenshots) · [How grades are worked out](#how-grades-are-worked-out) · [Getting started](#getting-started) · [License](#license)
 
 </div>
 
@@ -34,7 +34,7 @@ Free, private, and everything stays in your own browser.
 
 | Page | What it does |
 | --- | --- |
-| **Internal Marks** | Quizzes, assignments, midterm and final for theory and lab, with every total already filled in. Theory and lab combine by credit hours (a 2+1 course gives theory 66.67 and lab 33.33). Bars for each part, the course GPA and marks out of 100 update as you type. |
+| **Internal Marks** | Quizzes, assignments, midterm and final for theory, and assignments, midterm and final for lab, with every total already filled in. Theory and lab combine by credit hours (a 2+1 course gives theory 66.67 and lab 33.33). Bars for each part, the course GPA and marks out of 100 update as you type. |
 | **Target Grade** | Pick a grade and see the marks every empty box needs, how hard that is (Easy, Stretch or Hard), and where you stand on a 0 to 100 bar. |
 | **GPA Calculator** | Credit hours (1 to 7) and a grade for each course give the semester GPA, with a bar for every course. |
 | **CGPA Calculator** | *Quick* mode adds this semester to your CGPA so far. *Semester-wise* takes each semester's CGPA as the portal lists it and works out that semester's own GPA, with a trend chart and breakdown. |
@@ -44,12 +44,12 @@ Free, private, and everything stays in your own browser.
 
 | | |
 | --- | --- |
-| ⌨️ **Keyboard first** | <kbd>Enter</kbd> or <kbd>Tab</kbd> jumps to the next mark box and <kbd>Shift</kbd> + <kbd>Tab</kbd> goes back. Buttons are skipped, so you only move between marks. |
-| ➡️ **Send to the next page** | **Send to GPA** copies every subject's name, credit hours and grade from Internal Marks. **Send to CGPA** puts the semester's credit hours and GPA into Quick mode, so you only add your CGPA so far. |
-| 🖼️ **Save Image or PDF** | Save a clean summary image (shares straight to WhatsApp on phones) or print a full report that fits one A4 page. |
-| 🔒 **Private by design** | No accounts, database, analytics or cookies. Your data is saved only in your browser. |
-| 🌗 **Dark and light themes** | Dark by default, with a toggle in the header that remembers your choice. |
-| 📱 **Works on phones** | A phone-friendly layout that can be added to your home screen. |
+| **Keyboard first** | <kbd>Enter</kbd> or <kbd>Tab</kbd> jumps to the next mark box and <kbd>Shift</kbd> + <kbd>Tab</kbd> goes back. Buttons are skipped, so you only move between marks. |
+| **Send to the next page** | **Send to GPA** copies every subject's name, credit hours and grade from Internal Marks. **Send to CGPA** puts the semester's credit hours and GPA into Quick mode, so you only add your CGPA so far. |
+| **Save Image or PDF** | Save a clean summary image (shares straight to WhatsApp on phones) or print a full report that fits one A4 page. |
+| **Private by design** | No accounts, database, analytics or cookies. Your data is saved only in your browser. |
+| **Dark and light themes** | Dark by default, with a toggle in the header that remembers your choice. |
+| **Works on phones** | A phone-friendly layout that can be added to your home screen. |
 
 ## Screenshots
 
@@ -108,11 +108,11 @@ The CUI scale for students admitted in Fall 2021 or later (CUI Graduate Handbook
 | Part | Quizzes | Assignments | Midterm | Final | Total |
 | --- | :-: | :-: | :-: | :-: | :-: |
 | **Theory** | 15 | 10 | 25 | 50 | 100 |
-| **Lab** | 15 | 10 | 25 | 50 | 100 |
+| **Lab** | None | 25 | 25 | 50 | 100 |
 
-- Quizzes and assignments share 25. With none of one, the other counts for the full 25.
-- Lab quizzes start at none, so lab assignments count for the full 25. If your lab does have quizzes, add them with **+** and the 15 / 10 split applies.
-- Each row holds 0 to 6 quizzes or assignments, and the pencil changes any total.
+- In theory, quizzes and assignments share 25. With none of one, the other counts for the full 25.
+- Labs have no quizzes, so lab assignments count for the full 25.
+- Use **−** and **+** to set how many quizzes or assignments there are (up to 6), and the pencil to change any total.
 
 ### Formulas
 
@@ -203,15 +203,6 @@ Then open [http://localhost:3000](http://localhost:3000).
 | Variable | Required | Purpose |
 | --- | :-: | --- |
 | `NEXT_PUBLIC_SITE_URL` | No | The live address, used for canonical links, the sitemap and link previews. Vercel's production address is picked up on its own, so set this only for a custom domain. See [`.env.example`](.env.example). |
-
-## Deploy on Vercel
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/MuddasarGhafoor/CUI-Grades)
-
-1. On [vercel.com](https://vercel.com), choose **Add New → Project** and import this repository. Vercel detects Next.js and pnpm, so keep the default settings.
-2. Deploy. Every push to `main` deploys again, and pull requests get their own preview links.
-3. For a custom domain, add `NEXT_PUBLIC_SITE_URL` under **Settings → Environment Variables** and redeploy.
-4. Open `/sitemap.xml` and `/robots.txt` to check they show the live address. You can also submit the sitemap in Google Search Console.
 
 ## Contributing
 
