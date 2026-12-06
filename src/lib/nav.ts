@@ -3,6 +3,9 @@ import type { Tone } from "./tones";
 /** The source code, linked from the GitHub icon in the navbar. */
 export const REPO_URL = "https://github.com/MuddasarGhafoor/CUI-Grades";
 
+/** Who made the site, credited in the footer and the page metadata. */
+export const AUTHOR = { name: "Muddasar Ali Ghafoor", url: "https://muddasar-ali.vercel.app" };
+
 export type NavItem = {
   href: string;
   /** Colour of this area: navbar underline, page header mark, hero word and card. */

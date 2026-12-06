@@ -12,13 +12,14 @@ const ITEMS = ORDER.map((href) => CALCULATORS.find((c) => c.href === href)).filt
 
 export default function Home() {
   return (
-    <div>
+    <div data-fill-screen className="flex flex-1 flex-col">
       {/*
-        Hero: fits one screen on laptops, so the home page never scrolls there.
-        Height = screen - navbar (4rem) - page padding (2 x 2.5rem) - footer (about 4.5rem), plus a small margin.
+        Hero: fits one screen on laptops and desktops, so the home page never scrolls there.
+        It takes whatever height is left between the navbar and the footer (see data-fill-screen
+        in the layout), so it still fits if either of them changes height.
         Sizes use vh so the words and cards shrink on shorter screens.
       */}
-      <section className="relative isolate grid items-center gap-8 md:min-h-[calc(100dvh-14rem)] lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-14">
+      <section className="relative isolate grid items-center gap-8 md:flex-1 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-14">
         {/* Faint grid behind the hero, edge to edge, fading out towards the sides and bottom. */}
         <div
           aria-hidden="true"
