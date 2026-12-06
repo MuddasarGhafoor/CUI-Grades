@@ -17,11 +17,11 @@ export type Course = {
   marks: CourseMarks;
 };
 
-/** A course on the GPA page. The GPA page is standalone: no other page reads or writes these. */
+/** A course on the GPA page. Only the GPA page edits these; Internal Marks can replace them all with "Send to GPA". */
 export type GpaCourse = {
   id: string;
   name: string;
-  /** 1 to 4. */
+  /** 1 to 7 (see GPA_MAX_CREDITS). */
   credits: number;
   /** Letter grade picked from the CUI scale, or null when not chosen yet. */
   grade: string | null;
@@ -58,7 +58,7 @@ export type QuickCgpa = {
   currentGpa: string;
 };
 
-/** Everything the CGPA page keeps. The CGPA page is standalone: no other page reads or writes this. */
+/** Everything the CGPA page keeps. Only the CGPA page edits this; the GPA page can fill Quick mode's semester with "Send to CGPA". */
 export type CgpaData = {
   mode: CgpaMode;
   quick: QuickCgpa;

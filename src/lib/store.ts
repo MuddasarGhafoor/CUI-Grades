@@ -82,7 +82,8 @@ export function defaultCourses(): Course[] {
 export const GPA_DEFAULT_COURSES = 6;
 export const GPA_DEFAULT_CREDITS = 3;
 export const GPA_MIN_CREDITS = 1;
-export const GPA_MAX_CREDITS = 4;
+/** Up to 7, so a subject sent from Internal Marks (up to 4 theory + 3 lab) keeps its credit hours. */
+export const GPA_MAX_CREDITS = 7;
 /** Every new GPA course is just "Course". The table's # column tells them apart. */
 export const GPA_DEFAULT_NAME = "Course";
 

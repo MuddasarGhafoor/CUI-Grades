@@ -1,4 +1,5 @@
 import { ExportActions } from "@/components/export/export-actions";
+import { SendButton } from "@/components/send/send-button";
 import { InternalMarksApp } from "@/components/internal/internal-marks-app";
 import { PageHeader } from "@/components/ui/page-header";
 import { pageMetadata } from "@/lib/site";
@@ -13,7 +14,16 @@ export const metadata = pageMetadata({
 export default function InternalMarksPage() {
   return (
     <>
-      <PageHeader tone="teal" title="Internal Marks" actions={<ExportActions page="internal" />} />
+      <PageHeader
+        tone="teal"
+        title="Internal Marks"
+        actions={
+          <>
+            <SendButton from="internal" />
+            <ExportActions page="internal" />
+          </>
+        }
+      />
       <InternalMarksApp />
     </>
   );

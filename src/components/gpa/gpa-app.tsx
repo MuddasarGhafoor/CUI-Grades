@@ -10,8 +10,8 @@ import { GpaColumnsHeader, GpaCourseRow } from "./gpa-course-row";
 import { GradingCard, SemesterGpaCard } from "./gpa-result";
 
 /**
- * GPA page: standalone, with its own courses (six to start with), saved in the browser.
- * Only the grade scale in settings is shared with the rest of the site.
+ * GPA page: its own courses (six to start with), saved in the browser. Besides the grade scale in
+ * settings, the only link is "Send to GPA" on Internal Marks, which replaces the courses on request.
  * The courses card on its own row, then the grading table (with a bar under each course)
  * beside the semester GPA card, the two always the same height.
  */

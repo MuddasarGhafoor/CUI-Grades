@@ -18,8 +18,9 @@ const MODES: SegmentedOption<CgpaMode>[] = [
 ];
 
 /**
- * CGPA page: standalone, saved in the browser. One entry card with two modes (Quick, or
- * Semester-wise), and the results cards underneath, at the same width as the GPA page.
+ * CGPA page: saved in the browser. One entry card with two modes (Quick, or Semester-wise), and
+ * the results cards underneath, at the same width as the GPA page. "Send to CGPA" on the GPA page
+ * can fill Quick mode's "This Semester" row.
  */
 export function CgpaApp() {
   const isClient = useIsClient();
