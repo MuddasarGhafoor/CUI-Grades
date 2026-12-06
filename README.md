@@ -1,75 +1,226 @@
+<div align="center">
+
+<img src="src/app/icon.svg" alt="CUI-Grades logo" width="72" height="72" />
+
 # CUI-Grades
 
-Calculate CUI internal marks, semester GPA and CGPA with pre-filled totals and keyboard-friendly inputs.
+**Internal marks, semester GPA and CGPA for COMSATS students, worked out the way the handbook does it.**
 
-An unofficial student tool. Not affiliated with COMSATS University Islamabad.
+Pre-filled totals, keyboard-first entry, a target grade planner and one-page exports.<br />
+Free, private, and everything stays in your own browser.
+
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-2dd4bf)](LICENSE)
+
+[Features](#features) · [Screenshots](#screenshots) · [How grades are worked out](#how-grades-are-worked-out) · [Getting started](#getting-started) · [Deploy](#deploy-on-vercel)
+
+</div>
+
+<br />
+
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="CUI-Grades home page in the dark theme" width="100%" />
+</p>
+
+> [!NOTE]
+> CUI-Grades is an unofficial student project. It is not affiliated with or endorsed by COMSATS University Islamabad. Always confirm final results on the official portal.
 
 ## Features
 
-- **Internal Marks:** quizzes, assignments, midterms and finals for theory and lab, with every total already filled in. Enter or Tab jumps to the next box.
-  - Starts with Subject 1, and + adds the next subject at once with its name ready to type over.
-  - Theory and lab each have their own card, marked out of 100. Under them, each part's bars, one under the other, show its marks and its share of the course by credit hours (2+1 gives theory /66.67 and lab /33.33), beside two cards with the course's GPA and marks out of 100.
-  - − and + on the quiz and assignment rows set how many there are, from 0 to 6. Lab quizzes start at none. The pencil changes the totals.
-- **Target Grade:** a section you can open or close; it starts closed and then stays as you last left it. Each grade shows the score it needs in every empty box (or a tick once it's yours). Pick one to see the marks each empty box needs, then the score needed with how hard it is (Easy, Stretch, Hard), and where you stand on a 0 to 100 bar with your marks so far, with the target's marks, and the best possible.
-- **GPA Calculator:** its own page. Pick each course's credit hours (1 to 7) and grade. The grading table shows every course's GPA and grade with a bar out of 4.00, beside the semester GPA. Saved in the browser, and Reset starts over with six empty courses.
-- **CGPA Calculator:** its own page with two modes, each saved separately until you press Reset.
-  - *Quick:* a small table with your credit hours and CGPA so far, plus this semester's credit hours and GPA. Shows details, a comparison of the three figures with a short remark, and the new CGPA.
-  - *Semester-wise:* every semester's credit hours plus either the CGPA after it (as the portal lists it, the default) or its GPA. The other one is worked out, so you can find each semester's GPA from the portal's CGPA list. Shows a trend chart, details, a semester breakdown with the change, and the CGPA.
-  - Both show the working with your own numbers.
-- **Send to the next page:** "Send to GPA" on Internal Marks copies every subject's name, credit hours (theory + lab) and grade to the GPA page; subjects still missing marks come with no grade, to pick there. "Send to CGPA" on the GPA page puts the semester's credit hours and GPA in Quick mode's "This Semester" row, so you only add your CGPA so far. It's a one-time copy that replaces what's there (the button asks with a "?" first if the next page has entries), then opens that page. The button sits before Save Image.
-- **Guide:** the official grade scale, mark weights, how GPA and CGPA are worked out (with examples), and the keyboard shortcuts.
-- **Export:** on the Internal Marks, GPA and CGPA pages, save the result as an image (shares straight to WhatsApp on phones) or print / save as PDF on one A4 page. The image is a compact summary. Internal Marks exports the subject on screen with every mark. The printed sheet adds each course's grade bar (GPA), or the details, comparison bars, trend chart and notes such as left-out semesters (CGPA).
-- Dark and light themes, a phone-friendly layout, and a page that can be added to the home screen.
+### Calculators
+
+| Page | What it does |
+| --- | --- |
+| **Internal Marks** | Quizzes, assignments, midterm and final for theory and lab, with every total already filled in. Theory and lab combine by credit hours (a 2+1 course gives theory 66.67 and lab 33.33). Bars for each part, the course GPA and marks out of 100 update as you type. |
+| **Target Grade** | Pick a grade and see the marks every empty box needs, how hard that is (Easy, Stretch or Hard), and where you stand on a 0 to 100 bar. |
+| **GPA Calculator** | Credit hours (1 to 7) and a grade for each course give the semester GPA, with a bar for every course. |
+| **CGPA Calculator** | *Quick* mode adds this semester to your CGPA so far. *Semester-wise* takes each semester's CGPA as the portal lists it and works out that semester's own GPA, with a trend chart and breakdown. |
+| **Guide** | The official grade scale, mark weights, worked examples and keyboard shortcuts. |
+
+### Built for everyday use
+
+| | |
+| --- | --- |
+| ⌨️ **Keyboard first** | <kbd>Enter</kbd> or <kbd>Tab</kbd> jumps to the next mark box and <kbd>Shift</kbd> + <kbd>Tab</kbd> goes back. Buttons are skipped, so you only move between marks. |
+| ➡️ **Send to the next page** | **Send to GPA** copies every subject's name, credit hours and grade from Internal Marks. **Send to CGPA** puts the semester's credit hours and GPA into Quick mode, so you only add your CGPA so far. |
+| 🖼️ **Save Image or PDF** | Save a clean summary image (shares straight to WhatsApp on phones) or print a full report that fits one A4 page. |
+| 🔒 **Private by design** | No accounts, database, analytics or cookies. Your data is saved only in your browser. |
+| 🌗 **Dark and light themes** | Dark by default, with a toggle in the header that remembers your choice. |
+| 📱 **Works on phones** | A phone-friendly layout that can be added to your home screen. |
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/internal-marks.png" alt="Internal Marks page with theory and lab marks, bars, GPA and marks rings" width="100%" />
+      <p align="center"><b>Internal Marks</b><br /><sub>Every total pre-filled, results update as you type</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/target-grade.png" alt="Target Grade section showing what each empty box needs for an A" width="100%" />
+      <p align="center"><b>Target Grade</b><br /><sub>What each empty box needs for the grade you want</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/gpa-calculator.png" alt="GPA Calculator with six courses and a semester GPA of 3.61" width="100%" />
+      <p align="center"><b>GPA Calculator</b><br /><sub>Credit hours and grades to semester GPA</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/cgpa-calculator.png" alt="CGPA Calculator in semester-wise mode with a trend chart" width="100%" />
+      <p align="center"><b>CGPA Calculator</b><br /><sub>Each semester's GPA from the portal's CGPA list</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/screenshots/export-image.png" alt="Saved result image for one subject" width="100%" />
+      <p align="center"><b>Save Image</b><br /><sub>A compact summary, ready to share</sub></p>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/screenshots/mobile.png" alt="Internal Marks on a phone" width="60%" />
+      <p align="center"><b>On a phone</b><br /><sub>Same features, sized for small screens</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <img src="docs/screenshots/gpa-light.png" alt="GPA Calculator in the light theme" width="100%" />
+      <p align="center"><b>Light theme</b></p>
+    </td>
+  </tr>
+</table>
+
+## How grades are worked out
+
+### Grade scale
+
+The CUI scale for students admitted in Fall 2021 or later (CUI Graduate Handbook 2023, section 2.10). Percentages are rounded to a whole number before the grade is picked, as the handbook says.
+
+| Grade | A | A- | B+ | B | B- | C+ | C | C- | D+ | D | F |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| **Marks** | 85+ | 80–84 | 75–79 | 71–74 | 68–70 | 64–67 | 61–63 | 58–60 | 54–57 | 50–53 | < 50 |
+| **Points** | 4.00 | 3.66 | 3.33 | 3.00 | 2.66 | 2.33 | 2.00 | 1.66 | 1.30 | 1.00 | 0.00 |
+
+### Mark weights
+
+| Part | Quizzes | Assignments | Midterm | Final | Total |
+| --- | :-: | :-: | :-: | :-: | :-: |
+| **Theory** | 15 | 10 | 25 | 50 | 100 |
+| **Lab** | 15 | 10 | 25 | 50 | 100 |
+
+- Quizzes and assignments share 25. With none of one, the other counts for the full 25.
+- Lab quizzes start at none, so lab assignments count for the full 25. If your lab does have quizzes, add them with **+** and the 15 / 10 split applies.
+- Each row holds 0 to 6 quizzes or assignments, and the pencil changes any total.
+
+### Formulas
+
+```text
+Course marks   = theory % × theory credits ÷ total credits
+               + lab %    × lab credits    ÷ total credits
+
+Semester GPA   = Σ (grade points × credits) ÷ Σ credits
+
+New CGPA       = (CGPA so far × credits so far + semester GPA × semester credits)
+               ÷ (credits so far + semester credits)
+
+GPA from CGPAs = (CGPA after × credits after − CGPA before × credits before)
+               ÷ this semester's credits
+```
+
+Since the portal rounds every CGPA to 2 decimals, a GPA worked out from CGPAs can be a few hundredths off. The app says so beside the result.
 
 ## Privacy
 
-Everything you type is saved only in your own browser (localStorage). There are no accounts, no database, no analytics and no cookies, and nothing is sent to a server. Clearing the site's data in your browser removes it.
+| | |
+| --- | --- |
+| **Accounts** | None |
+| **Storage** | Your browser only (`localStorage`). Clearing the site's data removes it. |
+| **Analytics and tracking** | None |
+| **Cookies** | None |
+| **Network** | Nothing you type is ever sent to a server. Fonts are self-hosted. |
 
-## Grading
+## Tech stack
 
-Uses the CUI scale for students admitted in Fall 2021 or later (CUI Graduate Handbook 2023, section 2.10): A from 85%, down to D at 50%, the minimum pass. Percentages are rounded to a whole number before the grade is picked, as the handbook says.
+| Layer | Choice |
+| --- | --- |
+| Framework | [Next.js 16](https://nextjs.org) App Router, every page pre-rendered as static HTML |
+| UI | [React 19](https://react.dev) and [Tailwind CSS 4](https://tailwindcss.com) |
+| Language | [TypeScript](https://www.typescriptlang.org) in strict mode |
+| Charts | Hand-written SVG |
+| Export | Canvas-drawn PNG, and a print stylesheet for the A4 PDF |
+| State | `localStorage` through `useSyncExternalStore` |
+| Package manager | [pnpm](https://pnpm.io) |
 
-| | Weight |
-|---|---|
-| Theory | Quizzes 15, assignments 10, midterm 25, final 50 |
-| Lab | Lab quizzes 15, lab assignments 10, lab midterm 25, lab final 50 |
+Only three runtime dependencies: `next`, `react` and `react-dom`. No UI kit, chart or state libraries.
 
-Quizzes and assignments share 25 in each part: with none of one, the other counts the full 25. Lab quizzes start at none, so lab assignments count 25 until you add one. A subject with a lab combines theory and lab by credit hours.
+## Project structure
 
-## Tech
-
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · pnpm. No database and no UI or chart libraries. Charts are plain SVG, and the result image is drawn on a canvas.
-
-```
+```text
 src/
-  app/            pages, metadata, sitemap, robots, icons
-  components/     UI by area: internal, gpa, cgpa, guide, export, send, brand, layout, ui
-  lib/            grading scale, calculations, targets, store, sending between pages, export
+├── app/                 Routes, metadata, sitemap, robots, icons and the 404 page
+│   ├── internal-marks/
+│   ├── gpa-calculator/
+│   ├── cgpa-calculator/
+│   └── guide/
+├── components/
+│   ├── internal/        Mark entry, result cards and Target Grade
+│   ├── gpa/             GPA calculator
+│   ├── cgpa/            CGPA calculator, both modes
+│   ├── guide/           Grade scale, weights and shortcuts
+│   ├── export/          Save Image and Print or PDF
+│   ├── send/            Send to GPA and Send to CGPA
+│   └── brand/ layout/ ui/
+└── lib/                 Grading scale, calculations, targets, store and export
 ```
 
-## Run locally
+## Getting started
 
-Needs Node.js 20.9 or later and pnpm.
+You need [Node.js](https://nodejs.org) 20.9 or later and [pnpm](https://pnpm.io).
 
 ```bash
+git clone https://github.com/MuddasarGhafoor/CUI-Grades.git
+cd CUI-Grades
 pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:3000.
+Then open [http://localhost:3000](http://localhost:3000).
 
-Checks:
+### Scripts
 
-```bash
-pnpm typecheck
-pnpm lint
-pnpm build
-```
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Start the dev server |
+| `pnpm build` | Make a production build |
+| `pnpm start` | Serve the production build |
+| `pnpm lint` | Check the code with ESLint |
+| `pnpm typecheck` | Check types with TypeScript |
+
+### Environment
+
+| Variable | Required | Purpose |
+| --- | :-: | --- |
+| `NEXT_PUBLIC_SITE_URL` | No | The live address, used for canonical links, the sitemap and link previews. Vercel's production address is picked up on its own, so set this only for a custom domain. See [`.env.example`](.env.example). |
 
 ## Deploy on Vercel
 
-1. Push this repository to GitHub.
-2. On vercel.com, choose **Add New → Project** and import the repository. Vercel detects Next.js and pnpm on its own; keep the default build settings.
-3. Deploy. Every push to `main` deploys again, and pull requests get their own preview links.
-4. The site's own address (for canonical links, the sitemap and link previews) is picked up from Vercel automatically. If you add a custom domain later, also add `NEXT_PUBLIC_SITE_URL` with that address under **Settings → Environment Variables** and redeploy. See `.env.example`.
-5. After the first deploy, open `/sitemap.xml` and `/robots.txt` to check they show the live address, and optionally submit the sitemap in Google Search Console.
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/MuddasarGhafoor/CUI-Grades)
+
+1. On [vercel.com](https://vercel.com), choose **Add New → Project** and import this repository. Vercel detects Next.js and pnpm, so keep the default settings.
+2. Deploy. Every push to `main` deploys again, and pull requests get their own preview links.
+3. For a custom domain, add `NEXT_PUBLIC_SITE_URL` under **Settings → Environment Variables** and redeploy.
+4. Open `/sitemap.xml` and `/robots.txt` to check they show the live address. You can also submit the sitemap in Google Search Console.
+
+## Contributing
+
+Issues and pull requests are welcome. Before opening a pull request, please run:
+
+```bash
+pnpm typecheck && pnpm lint && pnpm build
+```
+
+## License
+
+Released under the [MIT License](LICENSE). © 2026 Muddasar Ali Ghafoor.
