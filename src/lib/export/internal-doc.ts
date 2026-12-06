@@ -29,7 +29,8 @@ export function buildInternalExport(data: AppData): ExportDoc {
     {
       label: "Marks",
       value: result?.started ? formatMarks(result.marks) : "-",
-      note: grade ? `Out of 100 · rounds to ${grade.roundedPercent}%` : "Out of 100",
+      // Short enough to fit the image's stat card without an ellipsis.
+      note: grade ? `Of 100 · rounds to ${grade.roundedPercent}%` : "Out of 100",
       tone: "teal",
     },
     {

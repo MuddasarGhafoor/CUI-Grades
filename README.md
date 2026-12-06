@@ -19,7 +19,11 @@ An unofficial student tool. Not affiliated with COMSATS University Islamabad.
 - **Send to the next page:** "Send to GPA" on Internal Marks copies every subject's name, credit hours (theory + lab) and grade to the GPA page; subjects still missing marks come with no grade, to pick there. "Send to CGPA" on the GPA page puts the semester's credit hours and GPA in Quick mode's "This Semester" row, so you only add your CGPA so far. It's a one-time copy that replaces what's there (the button asks with a "?" first if the next page has entries), then opens that page. The button sits before Save Image.
 - **Guide:** the official grade scale, mark weights, how GPA and CGPA are worked out (with examples), and the keyboard shortcuts.
 - **Export:** on the Internal Marks, GPA and CGPA pages, save the result as an image (shares straight to WhatsApp on phones) or print / save as PDF on one A4 page. The image is a compact summary. Internal Marks exports the subject on screen with every mark. The printed sheet adds each course's grade bar (GPA), or the details, comparison bars, trend chart and notes such as left-out semesters (CGPA).
-- Dark and light themes. Everything is saved in the browser, so there are no accounts and no server.
+- Dark and light themes, a phone-friendly layout, and a page that can be added to the home screen.
+
+## Privacy
+
+Everything you type is saved only in your own browser (localStorage). There are no accounts, no database, no analytics and no cookies, and nothing is sent to a server. Clearing the site's data in your browser removes it.
 
 ## Grading
 
@@ -45,6 +49,8 @@ src/
 
 ## Run locally
 
+Needs Node.js 20.9 or later and pnpm.
+
 ```bash
 pnpm install
 pnpm dev
@@ -63,6 +69,7 @@ pnpm build
 ## Deploy on Vercel
 
 1. Push this repository to GitHub.
-2. On vercel.com, choose **Add New → Project** and import the repository. Vercel detects Next.js and pnpm on its own.
-3. Optional: under **Settings → Environment Variables**, add `NEXT_PUBLIC_SITE_URL` with your final URL (for example `https://cui-grades.vercel.app`). See `.env.example`.
-4. Deploy. Every push to `main` deploys again automatically.
+2. On vercel.com, choose **Add New → Project** and import the repository. Vercel detects Next.js and pnpm on its own; keep the default build settings.
+3. Deploy. Every push to `main` deploys again, and pull requests get their own preview links.
+4. The site's own address (for canonical links, the sitemap and link previews) is picked up from Vercel automatically. If you add a custom domain later, also add `NEXT_PUBLIC_SITE_URL` with that address under **Settings → Environment Variables** and redeploy. See `.env.example`.
+5. After the first deploy, open `/sitemap.xml` and `/robots.txt` to check they show the live address, and optionally submit the sitemap in Google Search Console.
