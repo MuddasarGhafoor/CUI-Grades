@@ -39,9 +39,8 @@ Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · pnpm. No 
 ```
 src/
   app/            pages, metadata, sitemap, robots, icons
-  components/     UI by area: internal, gpa, cgpa, guide, export, layout, ui
-                  (voice holds the voice commands, set aside for now and not shown)
-  lib/            grading scale, calculations, store, quick entry, voice parser
+  components/     UI by area: internal, gpa, cgpa, guide, export, send, brand, layout, ui
+  lib/            grading scale, calculations, targets, store, sending between pages, export
 ```
 
 ## Run locally

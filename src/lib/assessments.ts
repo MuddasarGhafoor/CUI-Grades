@@ -18,7 +18,7 @@ export type ComponentKey = ListKey | SingleKey;
 type BaseDef = {
   part: Part;
   label: string;
-  /** Name of one entry, used in buttons and voice feedback: "Add quiz". */
+  /** Name of one entry, used in buttons and labels: "Add quiz". */
   singular: string;
   /** Lists: the weight when the part has both quizzes and assignments (see componentWeight). */
   weight: number;

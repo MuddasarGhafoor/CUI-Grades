@@ -66,14 +66,10 @@ export type CgpaData = {
   semesterInput: SemesterInput;
 };
 
-export type VoiceMode = "continuous" | "push-to-talk";
-
 export type Settings = {
   gradeScale: GradeBand[];
   /** Internal Marks: the Target Grade section is open. Closed at first, then kept as the student last left it. */
   targetOpen: boolean;
-  voiceMode: VoiceMode;
-  voiceLang: string;
 };
 
 export type AppData = {
