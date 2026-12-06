@@ -14,7 +14,8 @@ const ARMED = "grid size-7 place-items-center rounded-md border border-err/60 bg
 /**
  * − and + at the end of a quiz or assignment row, for 0 up to 6 boxes. A new box is out of the
  * same total as the last one. Removing a box that holds a mark asks first: the − turns into a
- * "?", and a second click within 3 seconds removes it.
+ * "?", and a second click within 3 seconds removes it. Both are out of the Tab order, so Tab moves
+ * from one mark box to the next.
  */
 export function BoxStepper({ course, def }: { course: Course; def: ListDef }) {
   const [armed, setArmed] = useState(false);
@@ -43,6 +44,7 @@ export function BoxStepper({ course, def }: { course: Course; def: ListDef }) {
     <span className="ml-auto flex shrink-0 items-center gap-1">
       <button
         type="button"
+        tabIndex={-1}
         disabled={atMin}
         onClick={() => {
           if (lastHasMark && !armed) {
@@ -61,6 +63,7 @@ export function BoxStepper({ course, def }: { course: Course; def: ListDef }) {
       </button>
       <button
         type="button"
+        tabIndex={-1}
         disabled={count >= MAX_BOXES}
         onClick={() => addBox(course.id, def.key)}
         aria-label={count >= MAX_BOXES ? `Up to ${MAX_BOXES} ${label.toLowerCase()}` : `Add ${singular} ${count + 1}`}

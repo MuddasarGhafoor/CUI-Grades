@@ -57,8 +57,10 @@ export function ComponentBlock({ course, def, result }: ComponentBlockProps) {
   return (
     <div className={ROW}>
       <div className={EDIT}>
+        {/* Out of the Tab order, so Tab moves from one mark box to the next. */}
         <button
           type="button"
+          tabIndex={-1}
           disabled={empty}
           onClick={() => setEditingTotals(true)}
           aria-label={empty ? `No ${label.toLowerCase()} to change` : `Change total marks for ${label}`}

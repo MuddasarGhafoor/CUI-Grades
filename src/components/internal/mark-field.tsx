@@ -50,6 +50,8 @@ export function MarkField({ id, label, mark, onChange, disabled = false }: MarkF
         disabled={disabled}
         tabIndex={disabled ? -1 : undefined}
         inputMode="decimal"
+        // Enter moves to the next mark box (handleMarkKeyDown), so phone keyboards label it "Next".
+        enterKeyHint="next"
         autoComplete="off"
         placeholder="-"
         value={mark.obtained}
