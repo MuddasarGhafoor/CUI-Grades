@@ -117,7 +117,7 @@ export function defaultCgpaData(): CgpaData {
 export function defaultSettings(): Settings {
   return {
     gradeScale: CUI_GRADE_SCALE.map((band) => ({ ...band })),
-    targetOpen: true,
+    targetOpen: false,
     voiceMode: "continuous",
     voiceLang: "en-US",
   };
@@ -261,7 +261,8 @@ function normalize(raw: unknown): AppData {
     cgpa: normalizeCgpa(raw),
     settings: {
       gradeScale: normalizeScale(settings.gradeScale),
-      targetOpen: settings.targetOpen !== false,
+      // Closed until the student opens it; after that it stays as they left it.
+      targetOpen: settings.targetOpen === true,
       voiceMode: settings.voiceMode === "push-to-talk" ? "push-to-talk" : "continuous",
       voiceLang: asString(settings.voiceLang, base.settings.voiceLang) || base.settings.voiceLang,
     },
