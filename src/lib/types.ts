@@ -15,6 +15,11 @@ export type Course = {
   theoryCredits: number;
   labCredits: number;
   marks: CourseMarks;
+  /**
+   * Letter picked in Target Grade, or null when none was picked (the best grade still possible is
+   * shown). Kept per subject; "Send to GPA" sends it for subjects still missing marks.
+   */
+  target: string | null;
 };
 
 /** A course on the GPA page. Only the GPA page edits these; Internal Marks can replace them all with "Send to GPA". */

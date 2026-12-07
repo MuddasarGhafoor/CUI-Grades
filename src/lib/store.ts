@@ -62,6 +62,7 @@ export function createCourse(name: string, theoryCredits = 3, labCredits = 0): C
     theoryCredits,
     labCredits,
     marks: createCourseMarks(),
+    target: null,
   };
 }
 
@@ -176,6 +177,8 @@ function normalizeCourse(raw: Record<string, unknown>): Course {
     theoryCredits: credits(raw.theoryCredits, 3),
     labCredits: credits(raw.labCredits, 0),
     marks: marks as CourseMarks,
+    // Saves from before targets were kept have none picked.
+    target: typeof raw.target === "string" && raw.target ? raw.target : null,
   };
 }
 

@@ -1,15 +1,16 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Icon } from "@/components/ui/icons";
 import { rowLabel, rowSingular } from "@/lib/assessments";
 import { formatMarks, formatPercent, titleCase } from "@/lib/format";
 import { gradeForPercent, type Grade, type GradeBand } from "@/lib/grading";
-import { setTargetOpen } from "@/lib/store";
+import { setTargetOpen, updateCourse } from "@/lib/store";
 import {
   finalTargets,
   neededMarks,
   projectedPercent,
+  targetRow,
   type TargetEntry,
   type TargetPart,
   type TargetResult,
@@ -451,13 +452,16 @@ function PartPlan({ part, row }: { part: TargetPart; row: TargetRow | null }) {
  */
 export function FinalTarget({ course, scale, open }: FinalTargetProps) {
   const target = finalTargets(course, scale);
-  const [picked, setPicked] = useState<string | null>(null);
   const bodyId = useId();
   if (!target) return null;
 
-  const selectable = (r: TargetRow) => r.status !== "out-of-reach";
-  // Keep the student's pick while it is reachable; otherwise fall to the best grade that still is.
-  const row = target.rows.find((r) => r.band.letter === picked && selectable(r)) ?? target.rows.find(selectable) ?? null;
+  // The pick is saved with the subject (Send to GPA uses it). It holds while reachable; otherwise
+  // the best grade that still is shows.
+  const row = targetRow(target, course.target);
+  const pick = (letter: string) =>
+    updateCourse(course.id, (c) => {
+      c.target = letter;
+    });
 
   return (
     <section aria-label="Target grade" className="card overflow-hidden">
@@ -485,7 +489,7 @@ export function FinalTarget({ course, scale, open }: FinalTargetProps) {
           {/* The grade chips, centred, with a line across the card under them. */}
           {!target.complete && (
             <div className="-mx-4 border-b border-line px-4 pb-5">
-              <GradePicker target={target} row={row} onPick={setPicked} />
+              <GradePicker target={target} row={row} onPick={pick} />
             </div>
           )}
 

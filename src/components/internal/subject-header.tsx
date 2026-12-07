@@ -122,11 +122,12 @@ export function SubjectHeader({ course, focusName = false }: SubjectHeaderProps)
       <div className="flex gap-2">
         <ConfirmButton
           label="Clear"
-          title="Start this subject's marks over, with the usual boxes and totals"
+          title="Start this subject's marks over, with the usual boxes and totals and no target grade"
           variant="outline"
           onConfirm={() =>
             updateCourse(course.id, (c) => {
               c.marks = createCourseMarks();
+              c.target = null;
             })
           }
         />

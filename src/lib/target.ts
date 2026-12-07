@@ -68,6 +68,16 @@ export type TargetResult = {
 
 export const roundUpToHalf = (n: number) => Math.ceil(n * 2 - 1e-9) / 2;
 
+/**
+ * The target shown for a subject: the grade the student picked while it can still be reached,
+ * otherwise the best grade that still can. Null when not even a pass is reachable.
+ * Once every mark is in, it is the grade achieved.
+ */
+export function targetRow(target: TargetResult, picked: string | null): TargetRow | null {
+  const selectable = (r: TargetRow) => r.status !== "out-of-reach";
+  return target.rows.find((r) => r.band.letter === picked && selectable(r)) ?? target.rows.find(selectable) ?? null;
+}
+
 /** Marks needed in one empty box of the given total for this target, rounded up to a half mark. */
 export function neededMarks(row: TargetRow, total: number): number {
   return roundUpToHalf(Math.max(0, row.x) * total);

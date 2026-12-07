@@ -45,7 +45,7 @@ Free, private, and everything stays in your own browser.
 | | |
 | --- | --- |
 | **Keyboard first** | <kbd>Enter</kbd> or <kbd>Tab</kbd> jumps to the next mark box and <kbd>Shift</kbd> + <kbd>Tab</kbd> goes back. Buttons are skipped, so you only move between marks. |
-| **Send to the next page** | **Send to GPA** copies every subject's name, credit hours and grade from Internal Marks. **Send to CGPA** puts the semester's credit hours and GPA into Quick mode, so you only add your CGPA so far. |
+| **Send to the next page** | **Send to GPA** copies every subject's name, credit hours and grade from Internal Marks. Subjects still missing marks take the target grade you picked, or the best grade still possible if you picked none. **Send to CGPA** puts the semester's credit hours and GPA into Quick mode, so you only add your CGPA so far. |
 | **Save Image or PDF** | Save a clean summary image (shares straight to WhatsApp on phones) or print a full report that fits one A4 page. |
 | **Private by design** | No accounts, database, analytics or cookies. Your data is saved only in your browser. |
 | **Dark and light themes** | Dark by default, with a toggle in the header that remembers your choice. |
