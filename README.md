@@ -1,29 +1,49 @@
 <div align="center">
 
-<img src="src/app/icon.svg" alt="CUI-Grades logo" width="72" height="72" />
+<img src="src/app/icon.svg" alt="CUI-Grades logo" width="96" />
 
 # CUI-Grades
 
-**Internal marks, semester GPA and CGPA for COMSATS students, worked out the way the handbook does it.**
+Internal marks, semester GPA and CGPA calculators for COMSATS students, worked out the way the handbook does it. Pre-filled totals, keyboard-first entry, a target grade planner and one-page exports. Free, private, and everything stays in your own browser.
 
-Pre-filled totals, keyboard-first entry, a target grade planner and one-page exports.<br />
-Free, private, and everything stays in your own browser.
+[![Live Demo](https://img.shields.io/badge/Live_Demo-cui--grades.vercel.app-2dd4bf?style=for-the-badge&logo=vercel&logoColor=black)](https://cui-grades.vercel.app/)
 
-[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?logo=vercel&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2dd4bf)](LICENSE)
 
-[Features](#features) · [Screenshots](#screenshots) · [How grades are worked out](#how-grades-are-worked-out) · [Getting started](#getting-started) · [License](#license)
-
 </div>
-
-<br />
 
 <p align="center">
   <img src="docs/screenshots/home.png" alt="CUI-Grades home page in the dark theme" width="100%" />
 </p>
+
+| Internal Marks | Target Grade |
+| :---: | :---: |
+| ![Internal Marks page with theory and lab marks, bars, GPA and marks rings](docs/screenshots/internal-marks.png) | ![Target Grade section showing what each empty box needs for an A](docs/screenshots/target-grade.png) |
+| **GPA Calculator** | **CGPA Calculator** |
+| ![GPA Calculator with six courses and a semester GPA of 3.61](docs/screenshots/gpa-calculator.png) | ![CGPA Calculator in semester-wise mode with a trend chart](docs/screenshots/cgpa-calculator.png) |
+
+## Table of contents
+
+- [About](#about)
+- [Features](#features)
+- [More screenshots](#more-screenshots)
+- [How grades are worked out](#how-grades-are-worked-out)
+- [Privacy](#privacy)
+- [Tech stack](#tech-stack)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [Deployment](#deployment)
+- [Contributing](#contributing)
+- [License](#license)
+
+## About
+
+Working out internal marks by hand means remembering every total, every weight and how theory and lab combine. **CUI-Grades** does that for you on the official CUI grading scale and mark weights. Every total is already filled in, results update as you type, and a target grade planner shows what you still need. You can then pass your results straight on to the GPA and CGPA calculators. There are no accounts, and nothing you type ever leaves your browser.
 
 > [!NOTE]
 > CUI-Grades is an unofficial student project. It is not affiliated with or endorsed by COMSATS University Islamabad. Always confirm final results on the official portal.
@@ -51,29 +71,9 @@ Free, private, and everything stays in your own browser.
 | **Dark and light themes** | Dark by default, with a toggle in the header that remembers your choice. |
 | **Works on phones** | A phone-friendly layout that can be added to your home screen. |
 
-## Screenshots
+## More screenshots
 
 <table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/internal-marks.png" alt="Internal Marks page with theory and lab marks, bars, GPA and marks rings" width="100%" />
-      <p align="center"><b>Internal Marks</b><br /><sub>Every total pre-filled, results update as you type</sub></p>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/target-grade.png" alt="Target Grade section showing what each empty box needs for an A" width="100%" />
-      <p align="center"><b>Target Grade</b><br /><sub>What each empty box needs for the grade you want</sub></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/gpa-calculator.png" alt="GPA Calculator with six courses and a semester GPA of 3.61" width="100%" />
-      <p align="center"><b>GPA Calculator</b><br /><sub>Credit hours and grades to semester GPA</sub></p>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/screenshots/cgpa-calculator.png" alt="CGPA Calculator in semester-wise mode with a trend chart" width="100%" />
-      <p align="center"><b>CGPA Calculator</b><br /><sub>Each semester's GPA from the portal's CGPA list</sub></p>
-    </td>
-  </tr>
   <tr>
     <td width="50%" valign="top" align="center">
       <img src="docs/screenshots/export-image.png" alt="Saved result image for one subject" width="100%" />
@@ -143,7 +143,7 @@ Since the portal rounds every CGPA to 2 decimals, a GPA worked out from CGPAs ca
 
 ## Tech stack
 
-| Layer | Choice |
+| Layer | Technology |
 | --- | --- |
 | Framework | [Next.js 16](https://nextjs.org) App Router, every page pre-rendered as static HTML |
 | UI | [React 19](https://react.dev) and [Tailwind CSS 4](https://tailwindcss.com) |
@@ -151,7 +151,7 @@ Since the portal rounds every CGPA to 2 decimals, a GPA worked out from CGPAs ca
 | Charts | Hand-written SVG |
 | Export | Canvas-drawn PNG, and a print stylesheet for the A4 PDF |
 | State | `localStorage` through `useSyncExternalStore` |
-| Package manager | [pnpm](https://pnpm.io) |
+| Hosting | [Vercel](https://vercel.com) |
 
 Only three runtime dependencies: `next`, `react` and `react-dom`. No UI kit, chart or state libraries.
 
@@ -159,54 +159,77 @@ Only three runtime dependencies: `next`, `react` and `react-dom`. No UI kit, cha
 
 ```text
 src/
-├── app/                 Routes, metadata, sitemap, robots, icons and the 404 page
+├── app/                 # Routes, metadata, sitemap, robots, icons and the 404 page
 │   ├── internal-marks/
 │   ├── gpa-calculator/
 │   ├── cgpa-calculator/
 │   └── guide/
 ├── components/
-│   ├── internal/        Mark entry, result cards and Target Grade
-│   ├── gpa/             GPA calculator
-│   ├── cgpa/            CGPA calculator, both modes
-│   ├── guide/           Grade scale, weights and shortcuts
-│   ├── export/          Save Image and Print or PDF
-│   ├── send/            Send to GPA and Send to CGPA
+│   ├── internal/        # Mark entry, result cards and Target Grade
+│   ├── gpa/             # GPA calculator
+│   ├── cgpa/            # CGPA calculator, both modes
+│   ├── guide/           # Grade scale, weights and shortcuts
+│   ├── export/          # Save Image and Print or PDF
+│   ├── send/            # Send to GPA and Send to CGPA
 │   └── brand/ layout/ ui/
-└── lib/                 Grading scale, calculations, targets, store and export
+└── lib/                 # Grading scale, calculations, targets, store and export
+docs/screenshots/        # Images used in this README
 ```
 
 ## Getting started
 
-You need [Node.js](https://nodejs.org) 20.9 or later and [pnpm](https://pnpm.io).
+### Prerequisites
+
+- [Node.js](https://nodejs.org) 20.9 or later
+- [pnpm](https://pnpm.io)
+
+### 1. Clone and install
 
 ```bash
 git clone https://github.com/MuddasarGhafoor/CUI-Grades.git
 cd CUI-Grades
 pnpm install
+```
+
+### 2. Configure the environment (optional)
+
+No environment variables are needed to run the app. The only optional one is listed in [`.env.example`](.env.example):
+
+| Variable | Required | Purpose |
+| --- | :-: | --- |
+| `NEXT_PUBLIC_SITE_URL` | No | The live address, used for canonical links, the sitemap and link previews. Vercel's production address is picked up on its own, so set this only for a custom domain. |
+
+### 3. Run the app
+
+```bash
 pnpm dev
 ```
 
-Then open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000).
 
 ### Scripts
 
-| Command | What it does |
+| Command | Description |
 | --- | --- |
-| `pnpm dev` | Start the dev server |
-| `pnpm build` | Make a production build |
+| `pnpm dev` | Start the development server |
+| `pnpm build` | Create a production build |
 | `pnpm start` | Serve the production build |
 | `pnpm lint` | Check the code with ESLint |
 | `pnpm typecheck` | Check types with TypeScript |
 
-### Environment
+## Deployment
 
-| Variable | Required | Purpose |
-| --- | :-: | --- |
-| `NEXT_PUBLIC_SITE_URL` | No | The live address, used for canonical links, the sitemap and link previews. Vercel's production address is picked up on its own, so set this only for a custom domain. See [`.env.example`](.env.example). |
+The live version runs on [Vercel](https://vercel.com) at [cui-grades.vercel.app](https://cui-grades.vercel.app/).
+
+1. Import the repository into [Vercel](https://vercel.com/new).
+2. Keep the detected Next.js settings. No environment variables are needed, because Vercel's production address is picked up on its own.
+3. Deploy.
+
+If you add a custom domain, set `NEXT_PUBLIC_SITE_URL` to it so canonical links, the sitemap and link previews point there.
 
 ## Contributing
 
-Issues and pull requests are welcome. Before opening a pull request, please run:
+Found a bug or want a feature? [Open an issue](https://github.com/MuddasarGhafoor/CUI-Grades/issues). Pull requests are welcome too. Before opening one, please run:
 
 ```bash
 pnpm typecheck && pnpm lint && pnpm build
@@ -215,3 +238,11 @@ pnpm typecheck && pnpm lint && pnpm build
 ## License
 
 Released under the [MIT License](LICENSE). © 2026 Muddasar Ali Ghafoor.
+
+---
+
+<div align="center">
+
+Built by [MuddasarGhafoor](https://github.com/MuddasarGhafoor) · [Live demo](https://cui-grades.vercel.app/)
+
+</div>

@@ -35,5 +35,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local Claude Code settings
-.claude/settings.local.json
+# local Claude Code files (launch configs, settings)
+/.claude/
