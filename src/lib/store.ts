@@ -371,6 +371,16 @@ export function setActiveCourse(id: string) {
   });
 }
 
+/** Puts a subject at a new place in the row of tabs (0 is first). The others close up around it. */
+export function moveCourse(id: string, index: number) {
+  updateData((d) => {
+    const from = d.courses.findIndex((c) => c.id === id);
+    if (from === -1) return;
+    const [course] = d.courses.splice(from, 1);
+    d.courses.splice(index, 0, course);
+  });
+}
+
 export function updateCourse(id: string, mutate: (course: Course) => void) {
   updateData((d) => {
     const course = d.courses.find((c) => c.id === id);

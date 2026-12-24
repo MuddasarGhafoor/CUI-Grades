@@ -59,6 +59,7 @@ const emptyBoxes = (n: number) => `${n} empty ${n === 1 ? "box" : "boxes"}`;
 /**
  * Every passing grade as a button, each showing what it needs: the score in every empty box,
  * a tick once it is already yours, or a dash when it is out of reach (and can't be picked).
+ * Under that, the GPA the grade is worth.
  */
 function GradePicker({ target, row, onPick }: { target: TargetResult; row: TargetRow | null; onPick: (letter: string) => void }) {
   return (
@@ -71,6 +72,7 @@ function GradePicker({ target, row, onPick }: { target: TargetResult; row: Targe
         const selected = row?.band.letter === r.band.letter;
         const locked = r.status === "out-of-reach";
         const secured = r.status === "secured";
+        const gpa = r.band.points.toFixed(2);
         const hint = locked ? "out of reach" : secured ? "already yours" : `needs ${neededPercent(r)}% in each empty box`;
         return (
           <button
@@ -78,11 +80,11 @@ function GradePicker({ target, row, onPick }: { target: TargetResult; row: Targe
             type="button"
             role="radio"
             aria-checked={selected}
-            aria-label={`${r.band.letter}, ${hint}`}
-            title={`${r.band.letter}: ${hint}`}
+            aria-label={`${r.band.letter}, ${gpa} GPA, ${hint}`}
+            title={`${r.band.letter} (${gpa} GPA): ${hint}`}
             disabled={locked}
             onClick={() => onPick(r.band.letter)}
-            className={`flex h-12 flex-col items-center justify-center gap-1 rounded-lg border px-2 transition-colors disabled:cursor-not-allowed disabled:opacity-35 sm:min-w-14 ${
+            className={`flex h-16 flex-col items-center justify-center gap-1 rounded-lg border px-2 transition-colors disabled:cursor-not-allowed disabled:opacity-35 sm:min-w-14 ${
               selected
                 ? "border-[color-mix(in_srgb,var(--accent)_60%,var(--line-strong))] bg-surface-2"
                 : "border-line enabled:hover:bg-surface-2/60"
@@ -94,6 +96,7 @@ function GradePicker({ target, row, onPick }: { target: TargetResult; row: Targe
             <span className="flex h-3 items-center text-[10px] leading-none tabular-nums text-muted">
               {secured ? <Icon name="check" size={12} className="text-tone-green" /> : locked ? "-" : `${neededPercent(r)}%`}
             </span>
+            <span className="text-[11px] font-medium leading-none tabular-nums">{gpa}</span>
           </button>
         );
       })}

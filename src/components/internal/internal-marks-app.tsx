@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { PAGE_WIDTH } from "@/components/ui/page-layout";
 import { courseResult } from "@/lib/calc";
-import { addSubject, setActiveCourse, useAppData } from "@/lib/store";
+import { addSubject, moveCourse, setActiveCourse, useAppData } from "@/lib/store";
 import { useIsClient } from "@/lib/use-is-client";
 import { FinalTarget } from "./final-target";
 import { PartCard } from "./part-card";
@@ -51,6 +51,7 @@ export function InternalMarksApp() {
           setActiveCourse(id);
           setJustAdded(null);
         }}
+        onMove={moveCourse}
         onAdd={() => setJustAdded(addSubject().id)}
       />
 
