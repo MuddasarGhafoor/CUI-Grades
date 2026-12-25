@@ -27,6 +27,15 @@ const PATHS = {
       <path d="M4 19V5.5" />
     </>
   ),
+  /** Two devices' worth of dots joined to one: the usual share sign. */
+  share: (
+    <>
+      <circle cx="18" cy="5" r="2.75" />
+      <circle cx="6" cy="12" r="2.75" />
+      <circle cx="18" cy="19" r="2.75" />
+      <path d="m8.4 10.6 7.2-4.2M8.4 13.4l7.2 4.2" />
+    </>
+  ),
   chevronUp: <path d="m6 15 6-6 6 6" />,
   arrowUp: <path d="M12 19V5M6 11l6-6 6 6" />,
   arrowDown: <path d="M12 5v14M6 13l6 6 6-6" />,

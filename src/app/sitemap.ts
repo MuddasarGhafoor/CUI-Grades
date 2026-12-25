@@ -7,6 +7,7 @@ const ROUTES = [
   { path: "/gpa-calculator", priority: 0.9 },
   { path: "/cgpa-calculator", priority: 0.9 },
   { path: "/guide", priority: 0.7 },
+  { path: "/share", priority: 0.5 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

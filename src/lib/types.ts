@@ -71,6 +71,9 @@ export type CgpaData = {
   semesterInput: SemesterInput;
 };
 
+/** Records copied from one browser to another with a share link. A part that isn't shared is left out. */
+export type Records = { courses?: Course[]; gpaCourses?: GpaCourse[]; cgpa?: CgpaData };
+
 export type Settings = {
   gradeScale: GradeBand[];
   /** Internal Marks: the Target Grade section is open. Closed at first, then kept as the student last left it. */

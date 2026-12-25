@@ -43,7 +43,7 @@ Internal marks, semester GPA and CGPA calculators for COMSATS students, worked o
 
 ## About
 
-Working out internal marks by hand means remembering every total, every weight and how theory and lab combine. **CUI-Grades** does that for you on the official CUI grading scale and mark weights. Every total is already filled in, results update as you type, and a target grade planner shows what you still need. You can then pass your results straight on to the GPA and CGPA calculators. There are no accounts, and nothing you type ever leaves your browser.
+Working out internal marks by hand means remembering every total, every weight and how theory and lab combine. **CUI-Grades** does that for you on the official CUI grading scale and mark weights. Every total is already filled in, results update as you type, and a target grade planner shows what you still need. You can then pass your results straight on to the GPA and CGPA calculators. There are no accounts, and nothing you type leaves your browser unless you share it yourself.
 
 > [!NOTE]
 > CUI-Grades is an unofficial student project. It is not affiliated with or endorsed by COMSATS University Islamabad. Always confirm final results on the official portal.
@@ -66,6 +66,7 @@ Working out internal marks by hand means remembering every total, every weight a
 | --- | --- |
 | **Keyboard first** | <kbd>Enter</kbd> or <kbd>Tab</kbd> jumps to the next mark box and <kbd>Shift</kbd> + <kbd>Tab</kbd> goes back. Buttons are skipped, so you only move between marks. |
 | **Send to the next page** | **Send to GPA** copies every subject's name, credit hours and grade from Internal Marks. Subjects still missing marks take the target grade you picked, or the best grade still possible if you picked none. **Send to CGPA** puts the semester's credit hours and GPA into Quick mode, so you only add your CGPA so far. |
+| **Share between devices** | The Share page packs the subjects, GPA and CGPA you tick into one link and a QR code. Open it on another phone, laptop or account and add the records there, or replace what it has. It is a copy, so share a new link after changes. |
 | **Save Image or PDF** | Save a clean summary image (shares straight to WhatsApp on phones) or print a full report that fits one A4 page. |
 | **Private by design** | No accounts, database, analytics or cookies. Your data is saved only in your browser. |
 | **Dark and light themes** | Dark by default, with a toggle in the header that remembers your choice. |
@@ -140,6 +141,7 @@ Since the portal rounds every CGPA to 2 decimals, a GPA worked out from CGPAs ca
 | **Analytics and tracking** | None |
 | **Cookies** | None |
 | **Network** | Nothing you type is ever sent to a server. Fonts are self-hosted. |
+| **Share links** | The records are inside the link itself, compressed, after the `#`. Browsers never send that part to the website. Anyone you give the link to can read it. |
 
 ## Tech stack
 
@@ -151,9 +153,10 @@ Since the portal rounds every CGPA to 2 decimals, a GPA worked out from CGPAs ca
 | Charts | Hand-written SVG |
 | Export | Canvas-drawn PNG, and a print stylesheet for the A4 PDF |
 | State | `localStorage` through `useSyncExternalStore` |
+| Share links | The browser's own `CompressionStream`, with QR codes from [uqr](https://github.com/unjs/uqr) |
 | Hosting | [Vercel](https://vercel.com) |
 
-Only three runtime dependencies: `next`, `react` and `react-dom`. No UI kit, chart or state libraries.
+Only four runtime dependencies: `next`, `react`, `react-dom` and `uqr`. No UI kit, chart or state libraries.
 
 ## Project structure
 
@@ -163,6 +166,7 @@ src/
 │   ├── internal-marks/
 │   ├── gpa-calculator/
 │   ├── cgpa-calculator/
+│   ├── share/
 │   └── guide/
 ├── components/
 │   ├── internal/        # Mark entry, result cards and Target Grade
@@ -171,8 +175,9 @@ src/
 │   ├── guide/           # Grade scale, weights and shortcuts
 │   ├── export/          # Save Image and Print or PDF
 │   ├── send/            # Send to GPA and Send to CGPA
+│   ├── share/           # Share page: links, QR codes and opening a link
 │   └── brand/ layout/ ui/
-└── lib/                 # Grading scale, calculations, targets, store and export
+└── lib/                 # Grading scale, calculations, targets, store, share links and export
 docs/screenshots/        # Images used in this README
 ```
 

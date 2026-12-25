@@ -18,6 +18,16 @@ export function formatCredits(credits: number): string {
   return `${credits} Credit${credits === 1 ? "" : "s"}`;
 }
 
+/** 1 → "1 subject", 3 → "3 subjects". */
+export function countOf(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
+
+/** ["a", "b", "c"] → "a, b and c". */
+export function listOf(words: string[]): string {
+  return new Intl.ListFormat("en-GB").format(words);
+}
+
 /**
  * Colour for a percentage, matching the grade colours: A range green, B range blue,
  * C range amber, D and F rose. Thresholds sit half a mark below each band, like CUI rounding.

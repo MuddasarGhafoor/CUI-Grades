@@ -1,4 +1,5 @@
 import { courseResult } from "./calc";
+import { DEFAULT_SUBJECT, gpaCourseStarted } from "./entries";
 import { gpaPageResult } from "./gpa";
 import type { GradeBand } from "./grading";
 import { GPA_DEFAULT_NAME, GPA_MAX_CREDITS, GPA_MIN_CREDITS, createGpaCourse, updateData } from "./store";
@@ -30,9 +31,6 @@ export const SEND: Record<SendFrom, { label: string; href: string; page: string;
   },
 };
 
-/** A subject still with the name + gave it ("Subject 2"). */
-const DEFAULT_SUBJECT = /^subject \d+$/i;
-
 /**
  * There is something worth sending. Internal Marks: a mark, a renamed subject, or more than one
  * subject. GPA: a semester GPA, so at least one course with a grade.
@@ -50,9 +48,7 @@ export function canSend(from: SendFrom, data: AppData): boolean {
 
 /** The page it goes to already holds something typed in, which sending would replace. */
 export function sendWouldReplace(from: SendFrom, data: AppData): boolean {
-  if (from === "internal") {
-    return data.gpaCourses.some((c) => c.grade !== null || ![GPA_DEFAULT_NAME, ""].includes(c.name.trim()));
-  }
+  if (from === "internal") return data.gpaCourses.some(gpaCourseStarted);
   const { currentCredits, currentGpa } = data.cgpa.quick;
   return currentCredits.trim() !== "" || currentGpa.trim() !== "";
 }

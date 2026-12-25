@@ -52,6 +52,17 @@ export const CALCULATORS: NavItem[] = [
   },
 ];
 
+/** Moves records between devices. An icon button on the right of the navbar. */
+export const SHARE: NavItem = {
+  href: "/share",
+  tone: "green",
+  label: "Share",
+  shortLabel: "Share",
+  name: "Share",
+  title: "Share",
+  description: "Move your records to another phone, laptop or account with a link or QR code.",
+};
+
 /** Shown as an icon button on the right of the navbar. */
 export const GUIDE: NavItem = {
   href: "/guide",

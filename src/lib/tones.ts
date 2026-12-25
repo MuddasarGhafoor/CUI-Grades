@@ -1,6 +1,6 @@
 /**
  * The site's colour roles. Each area of the app has its own tone so pages are easy to tell apart:
- * Marks teal, GPA blue, CGPA violet, Guide amber. Class names are written out in full so
+ * Marks teal, GPA blue, CGPA violet, Guide amber, Share green. Class names are written out in full so
  * Tailwind can find them.
  */
 export type Tone = "teal" | "blue" | "violet" | "amber" | "rose" | "green";

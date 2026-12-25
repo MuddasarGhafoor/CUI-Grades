@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
-import { Icon } from "@/components/ui/icons";
-import { CALCULATORS, GUIDE, REPO_URL } from "@/lib/nav";
+import { Icon, type IconName } from "@/components/ui/icons";
+import { CALCULATORS, GUIDE, REPO_URL, SHARE, type NavItem } from "@/lib/nav";
+import { leaveLink } from "@/lib/share";
 import { TONE_CLASS, type Tone } from "@/lib/tones";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -20,14 +21,31 @@ function Underline({ active, tone }: { active: boolean; tone: Tone }) {
   );
 }
 
+/** A page shown as an icon on the right. It takes the page's own colour when active. */
+function IconLink({ item, icon, active, onClick }: { item: NavItem; icon: IconName; active: boolean; onClick?: () => void }) {
+  return (
+    <Link
+      href={item.href}
+      onClick={onClick}
+      aria-label={item.label}
+      title={item.label}
+      aria-current={active ? "page" : undefined}
+      className={`grid size-9 place-items-center rounded-lg transition-colors ${
+        active ? TONE_CLASS[item.tone].text : "text-muted hover:text-fg"
+      }`}
+    >
+      <Icon name={icon} size={19} />
+    </Link>
+  );
+}
+
 /**
  * Three columns: logo on the far left, the three calculators centred,
- * and the Guide, GitHub and theme icons on the far right.
+ * and the share, Guide, GitHub and theme icons on the far right.
  */
 export function Navbar() {
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const onGuide = isActive(GUIDE.href);
 
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-surface/85 backdrop-blur-md print:hidden">
@@ -60,17 +78,8 @@ export function Navbar() {
         </nav>
 
         <div className="col-start-3 flex items-center gap-1 justify-self-end">
-          <Link
-            href={GUIDE.href}
-            aria-label="Guide"
-            title="Guide"
-            aria-current={onGuide ? "page" : undefined}
-            className={`grid size-9 place-items-center rounded-lg transition-colors ${
-              onGuide ? TONE_CLASS[GUIDE.tone].text : "text-muted hover:text-fg"
-            }`}
-          >
-            <Icon name="book" size={19} />
-          </Link>
+          <IconLink item={SHARE} icon="share" active={isActive(SHARE.href)} onClick={isActive(SHARE.href) ? leaveLink : undefined} />
+          <IconLink item={GUIDE} icon="book" active={isActive(GUIDE.href)} />
           <a
             href={REPO_URL}
             target="_blank"

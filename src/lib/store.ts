@@ -3,6 +3,8 @@ import {
   ALL_COMPONENTS,
   COMPONENT_BY_KEY,
   MAX_BOXES,
+  MAX_LAB_CREDITS,
+  MAX_THEORY_CREDITS,
   minBoxes,
   type ComponentDef,
   type ListKey,
@@ -18,6 +20,7 @@ import type {
   GpaCourse,
   Mark,
   QuickCgpa,
+  Records,
   Semester,
   SemesterInput,
   Settings,
@@ -169,16 +172,29 @@ function normalizeCourse(raw: Record<string, unknown>): Course {
   const lists = marks as Record<ListKey, Mark[]>;
   if (lists.assignments.length < minBoxes("assignments", lists as CourseMarks)) lists.assignments = base.marks.assignments;
   if (lists.labAssignments.length < minBoxes("labAssignments", lists as CourseMarks)) lists.labAssignments = base.marks.labAssignments;
-  const credits = (v: unknown, fallback: number) =>
-    typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : fallback;
+  const credits = (v: unknown, max: number, fallback: number) =>
+    typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= max ? v : fallback;
   return {
     id: asString(raw.id) || base.id,
     name: base.name,
-    theoryCredits: credits(raw.theoryCredits, 3),
-    labCredits: credits(raw.labCredits, 0),
+    theoryCredits: credits(raw.theoryCredits, MAX_THEORY_CREDITS, 3),
+    labCredits: credits(raw.labCredits, MAX_LAB_CREDITS, 0),
     marks: marks as CourseMarks,
     // Saves from before targets were kept have none picked.
     target: typeof raw.target === "string" && raw.target ? raw.target : null,
+  };
+}
+
+function normalizeGpaCourse(raw: Record<string, unknown>): GpaCourse {
+  const credits = Number(raw.credits);
+  return {
+    id: asString(raw.id) || newId(),
+    name: asString(raw.name, GPA_DEFAULT_NAME),
+    credits:
+      Number.isInteger(credits) && credits >= GPA_MIN_CREDITS && credits <= GPA_MAX_CREDITS
+        ? credits
+        : GPA_DEFAULT_CREDITS,
+    grade: typeof raw.grade === "string" && raw.grade ? raw.grade : null,
   };
 }
 
@@ -238,18 +254,7 @@ function normalize(raw: unknown): AppData {
   const saved = Array.isArray(raw.courses) ? raw.courses.filter(isObject).map(normalizeCourse) : [];
   const courses = saved.length > 0 ? saved : defaultCourses();
   const gpaCourses = Array.isArray(raw.gpaCourses)
-    ? raw.gpaCourses.filter(isObject).map((g) => {
-        const credits = Number(g.credits);
-        return {
-          id: asString(g.id) || newId(),
-          name: asString(g.name, GPA_DEFAULT_NAME),
-          credits:
-            Number.isInteger(credits) && credits >= GPA_MIN_CREDITS && credits <= GPA_MAX_CREDITS
-              ? credits
-              : GPA_DEFAULT_CREDITS,
-          grade: typeof g.grade === "string" && g.grade ? g.grade : null,
-        };
-      })
+    ? raw.gpaCourses.filter(isObject).map(normalizeGpaCourse)
     : defaultGpaCourses();
   const settings: Record<string, unknown> = isObject(raw.settings) ? raw.settings : {};
   const activeId = asString(raw.activeCourseId);
@@ -265,6 +270,19 @@ function normalize(raw: unknown): AppData {
       // Closed until the student opens it; after that it stays as they left it.
       targetOpen: settings.targetOpen === true,
     },
+  };
+}
+
+/** Records from a share link, checked and tidied exactly like saved data. Null when they can't be read. */
+export function readRecords(raw: unknown): Records | null {
+  if (!isObject(raw) || raw.version !== DATA_VERSION) return null;
+  const list = (value: unknown) => (Array.isArray(value) ? value.filter(isObject) : []);
+  const courses = list(raw.courses).map(normalizeCourse);
+  const gpaCourses = list(raw.gpaCourses).map(normalizeGpaCourse);
+  return {
+    courses: courses.length > 0 ? courses : undefined,
+    gpaCourses: gpaCourses.length > 0 ? gpaCourses : undefined,
+    cgpa: isObject(raw.cgpa) ? normalizeCgpa(raw) : undefined,
   };
 }
 
